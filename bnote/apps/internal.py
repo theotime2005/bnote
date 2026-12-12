@@ -33,6 +33,7 @@ from bnote.apps.braille_learning.write_word_app import WriteWordApp
 from bnote.apps.braille_learning.operation_app import OperationApp
 from bnote.apps.media.radio_app import RadioApp
 from bnote.apps.translator.translator_app import TranslatorApp
+from bnote.apps.nvda_remote.nvda_remote_app import NvdaRemoteApp
 from bnote.tools.audio_player import AudioPlayer
 from bnote.tools.keyboard import Keyboard
 from bnote.apps.bnote_app import BnoteApp, FunctionId
@@ -174,6 +175,13 @@ class Internal:
                 is_hide=False,
                 is_auto_switch=True,
             ),
+            "nvda_remote": self.AppDescriptor(
+                "",
+                self.__app_translate("nvda_remote"),
+                self._exec_nvda_remote,
+                is_hide=False,
+                is_auto_switch=True,
+            ),
             "write_word": self.AppDescriptor(
                 "",
                 self.__app_translate("write_word"),
@@ -269,6 +277,13 @@ class Internal:
                 "more_apps_menu",
                 _("trans&lator"),
                 self._exec_translator_2,
+                is_hide=False,
+                is_auto_switch=True,
+            ),
+            "nvda_remote_2": self.AppDescriptor(
+                "more_apps_menu",
+                self.__app_translate("nvda_remote_2"),
+                self._exec_nvda_remote_2,
                 is_hide=False,
                 is_auto_switch=True,
             ),
@@ -467,6 +482,7 @@ class Internal:
             "wikipedia": _("wi&kipedia"),
             "timer": _("&timer"),
             "translator": _("trans&lator"),
+            "nvda_remote": _("&nvda remote"),
             "write_word": _("&word game"),
             "operation": _("mat&h game"),
             "mines": _("&mines"),
@@ -553,6 +569,7 @@ class Internal:
             ("app_mastermind", self._exec_mastermind, self._exec_mastermind_2),
             ("app_timer", self._exec_timer, self._exec_timer_2),
             ("app_translator", self._exec_translator, self._exec_translator_2),
+            ("app_nvda_remote", self._exec_nvda_remote, self._exec_nvda_remote_2),
             ("app_agenda", self._exec_agenda, self._exec_agenda_2),
             ("app_write_word", self._exec_write_word, self._exec_write_word_2),
             ("app_operation", self._exec_operation, self._exec_operation_2),
@@ -578,7 +595,10 @@ class Internal:
             self._menu.get_object(self._more_apps_menu).unhide()
 
     def set_current_app(self, application):
+        previous_app = self._current_app
         self._current_app = application
+        if previous_app is not None and previous_app is not application:
+            previous_app.on_leave()
         if self._current_app:
             if isinstance(self._current_app, BluetoothApp):
                 if self._current_app.activate_channel():
@@ -589,6 +609,7 @@ class Internal:
                     )
             else:
                 self._current_app.refresh_app()
+                self._current_app.on_enter()
         else:
             # Display from start of menu
             self._menu.reset_container()
@@ -703,6 +724,17 @@ class Internal:
 
     def _exec_translator_2(self, **kwargs):
         return self._exec_translator(**kwargs)
+
+    def _exec_nvda_remote(self):
+        log.info("exec_nvda_remote")
+        if not self.apps_descriptor["nvda_remote"].instance:
+            self.apps_descriptor["nvda_remote"].instance = NvdaRemoteApp(
+                self._put_in_function_queue
+            )
+        self.set_current_app(self.apps_descriptor["nvda_remote"].instance)
+
+    def _exec_nvda_remote_2(self):
+        self._exec_nvda_remote()
 
     def _exec_radio(self):
         log.info("exec_radio")

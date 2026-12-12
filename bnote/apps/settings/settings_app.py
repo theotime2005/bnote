@@ -267,6 +267,10 @@ class SettingsApp(BnoteApp):
                 "action": self.__dialog_set_settings,
                 "action_param": {"section": "system", "key": "app_translator"},
             },
+            ("system", "app_nvda_remote"): {
+                "action": self.__dialog_set_settings,
+                "action_param": {"section": "system", "key": "app_nvda_remote"},
+            },
             ("system", "app_write_word"): {
                 "action": self.__dialog_set_settings,
                 "action_param": {"section": "system", "key": "app_write_word"},
@@ -935,6 +939,12 @@ class SettingsApp(BnoteApp):
                             name=_("trans&lator"),
                             **self.__action_and_action_param[
                                 ("system", "app_translator")
+                            ],
+                        ),
+                        ui.UiMenuItem(
+                            name=_("&nvda remote"),
+                            **self.__action_and_action_param[
+                                ("system", "app_nvda_remote")
                             ],
                         ),
                         ui.UiMenuItem(
@@ -1620,6 +1630,14 @@ class SettingsApp(BnoteApp):
             dialog_box_param_name=_("trans&lator"),
             section="system",
             key="app_translator",
+        )
+        self.__append_line_in_document(
+            param_label=_("nvda remote"),
+            param_value=self.__get_settings_value("system", "app_nvda_remote"),
+            dialog_box_name=_("user interface"),
+            dialog_box_param_name=_("&nvda remote"),
+            section="system",
+            key="app_nvda_remote",
         )
         self.__append_line_in_document(
             param_label=_("write_word"),
@@ -2926,6 +2944,11 @@ class SettingsApp(BnoteApp):
                 "more_apps_menu": _("in more apps menu"),
             },
             ("system", "app_translator"): {
+                "invisible": _("invisible"),
+                "main_apps_menu": _("in main apps menu"),
+                "more_apps_menu": _("in more apps menu"),
+            },
+            ("system", "app_nvda_remote"): {
                 "invisible": _("invisible"),
                 "main_apps_menu": _("in main apps menu"),
                 "more_apps_menu": _("in more apps menu"),

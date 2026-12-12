@@ -85,6 +85,7 @@ class FunctionId(Enum):
     FUNCTION_CLOSE_WIKIPEDIA = object()
     FUNCTION_GET_RESPONSE_AI_ASSISTANT = object()
     ASK_TO_REFRESH_MESSAGE_DIALOG = object()
+    FUNCTION_NVDA_REMOTE_EVENT = object()
     UNABLE_TO_UPDATE = object()
 
 
@@ -120,6 +121,21 @@ class BnoteApp:
     def rebuild_document(self):
         """
         Call when enter or re-enter in application.
+        To overload by each apps if necessary.
+        """
+        pass
+
+    def on_enter(self):
+        """
+        Call when the application becomes the current application (after refresh_app).
+        Unlike refresh_app, it is not called when the display is refreshed after a function.
+        To overload by each apps if necessary.
+        """
+        pass
+
+    def on_leave(self):
+        """
+        Call when another application (or the applications menu) replaces this application as the current one.
         To overload by each apps if necessary.
         """
         pass

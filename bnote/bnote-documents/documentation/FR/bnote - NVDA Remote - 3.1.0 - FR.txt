@@ -1,0 +1,139 @@
+﻿b.note - NVDA Remote - FR
+
+Table des matières
+Introduction
+Ce dont vous avez besoin
+Préparer l'ordinateur à contrôler
+Ouvrir l'application
+Réglages de l'application
+Se connecter
+Contrôle à distance et mode local
+Utiliser le b.note pour contrôler l'ordinateur
+Le pavé de droite
+Le clavier braille
+Les bramigraphes
+L'afficheur braille
+Le son
+Le menu de l'application
+Certificat du serveur
+Limites
+En cas de problème
+
+Introduction
+L'application NVDA Remote permet de contrôler un ordinateur Windows depuis le b.note, grâce à la fonction de prise en main à distance du lecteur d'écran NVDA (NVDA Remote, intégrée à NVDA).
+Le b.note se connecte à un serveur relais NVDA Remote, sur le même canal (la clé) que l'ordinateur à contrôler. Il joue le rôle du contrôleur : les touches du b.note sont envoyées à l'ordinateur, et la parole, les sons et le braille de NVDA vous reviennent sur le b.note.
+Vous pouvez à tout instant passer du contrôle de l'ordinateur à l'utilisation normale du b.note (mode local) sans interrompre la connexion.
+
+Ce dont vous avez besoin
+* Le b.note connecté à internet en wifi.
+* Un ordinateur Windows avec NVDA, connecté à internet.
+* Un serveur relais NVDA Remote : celui que vous utilisez déjà avec NVDA Remote, ou celui de votre choix. Le serveur et la clé doivent être les mêmes sur le b.note et sur l'ordinateur.
+
+Préparer l'ordinateur à contrôler
+Sur l'ordinateur, dans NVDA :
+1. Ouvrez le menu NVDA, puis le sous-menu "Outils", puis "Contrôle à distance" (selon la version de NVDA, le menu peut s'appeler "Remote").
+2. Choisissez "Se connecter...".
+3. Choisissez le mode "Contrôlé" (l'ordinateur est contrôlé par un autre).
+4. Saisissez l'adresse du serveur relais et la clé, ou demandez à NVDA de générer une clé.
+5. Validez. NVDA se connecte et attend le b.note.
+Notez l'adresse du serveur et la clé : vous allez les saisir sur le b.note.
+
+Ouvrir l'application
+Par défaut, l'application n'est pas visible. Pour l'afficher :
+1. Ouvrez l'application Réglages.
+2. Allez dans les paramètres de l'interface utilisateur.
+3. Réglez "NVDA Remote" sur "dans le menu principal des applications" ou sur "dans le menu plus d'applications".
+Ouvrez ensuite l'application NVDA Remote depuis le menu des applications (raccourci Windows + n lorsqu'elle est dans le menu principal).
+
+Réglages de l'application
+À la première ouverture, la boîte de dialogue des réglages s'ouvre. Vous pouvez aussi l'ouvrir par la commande "réglages" du menu de l'application.
+* Serveur : l'adresse du serveur relais, par exemple "exemple.org" ou "exemple.org:6837". Si vous n'indiquez pas de port, le port 6837 est utilisé. Une adresse commençant par "nvdaremote://" est acceptée.
+* Clé : la clé du canal, identique à celle de l'ordinateur.
+* Son : si ce réglage est activé, le b.note diffuse la parole, les bips et les sons de NVDA reçus de l'ordinateur. S'il est désactivé, le b.note reste silencieux pendant le contrôle à distance.
+* Braille : si ce réglage est activé, l'afficheur braille du b.note présente le braille de NVDA et les touches de défilement et de routage agissent sur l'ordinateur.
+* Disposition du clavier de l'ordinateur : "français (azerty)" ou "anglais (qwerty)". Elle doit être la même que celle de Windows sur l'ordinateur (voir "Le clavier braille").
+* Se connecter automatiquement : si ce réglage est activé, le b.note se connecte au serveur dès que vous ouvrez l'application.
+Le serveur et la clé sont obligatoires.
+
+Se connecter
+Si la connexion automatique est activée, le b.note se connecte à l'ouverture de l'application. Sinon, utilisez la commande "connecter" du menu.
+Le b.note annonce son état :
+* "connexion" : la connexion au serveur est en cours.
+* "connecté, en attente d'un ordinateur à contrôler" : le b.note est sur le canal, l'ordinateur n'est pas encore connecté.
+* "connecté" ou "ordinateur à contrôler disponible" : l'ordinateur est présent sur le canal.
+* "impossible de se connecter au serveur, nouvel essai dans quelques secondes" : le b.note réessaie seul toutes les 5 secondes. Pour arrêter, utilisez la commande "déconnecter".
+La commande "état" du menu affiche l'état courant sur l'afficheur braille.
+La connexion reste ouverte lorsque vous changez d'application. Elle est fermée par la commande "déconnecter" ou à l'arrêt du b.note.
+
+Contrôle à distance et mode local
+L'application a deux modes.
+* Le mode contrôle à distance : les touches du b.note sont envoyées à l'ordinateur et l'afficheur braille présente le braille de NVDA.
+* Le mode local : le b.note fonctionne normalement. L'afficheur présente l'état de la connexion, les menus et les boîtes de dialogue sont utilisables. L'ordinateur ne reçoit aucune touche et le son de l'ordinateur n'est pas diffusé.
+La touche action (bloc de gauche) bascule d'un mode à l'autre. Le b.note annonce "contrôle à distance" ou "mode local". La commande "contrôle à distance" / "mode local" du menu fait la même chose.
+Lorsque l'ordinateur est disponible, l'application passe automatiquement en contrôle à distance si elle est affichée. Elle repasse en mode local si vous ouvrez une autre application, si l'ordinateur se déconnecte ou si la connexion est perdue.
+Pour utiliser le menu pendant le contrôle à distance, appuyez sur la touche menu (bloc de gauche). Pour revenir au menu des applications, appuyez sur la touche applications.
+
+Utiliser le b.note pour contrôler l'ordinateur
+Les touches ci-dessous sont envoyées à l'ordinateur en mode contrôle à distance uniquement.
+
+Le pavé de droite
+Les 4 touches du pavé de droite correspondent aux flèches du clavier de Windows :
+* haut : flèche haut,
+* bas : flèche bas,
+* gauche : flèche gauche,
+* droite : flèche droite.
+Elles se combinent avec les modificateurs du b.note : par exemple, avec majuscule, les flèches sélectionnent du texte, et avec contrôle, elles déplacent d'un mot à l'autre.
+Les combinaisons du pavé de droite "début de document" et "fin de document" envoient contrôle + début et contrôle + fin.
+Les touches avant et arrière (bloc de gauche) font défiler l'afficheur braille de NVDA, si le réglage "braille" est activé.
+
+Le clavier braille
+Le clavier braille écrit directement sur l'ordinateur : chaque caractère tapé est envoyé à NVDA sous forme de la touche correspondante. Les combinaisons avec contrôle ou alt fonctionnent comme sur un clavier, par exemple contrôle + c pour copier ou alt + f4 pour fermer une fenêtre.
+Le protocole NVDA Remote envoie des touches et non des caractères. Le caractère obtenu dépend donc de la disposition du clavier de l'ordinateur. Réglez "disposition du clavier de l'ordinateur" sur la bonne valeur. Avec la disposition française, les chiffres sont saisis avec majuscule, comme sur un clavier azerty.
+Les caractères absents de la disposition choisie (par exemple les lettres accentuées majuscules ou les caractères d'autres alphabets) ne sont pas envoyés. Le b.note émet alors un petit son d'erreur. Pour ces caractères, utilisez les combinaisons de touches de Windows (par exemple la touche morte pour les accents).
+
+Les bramigraphes
+Les bramigraphes qui correspondent à une touche du clavier sont envoyés : entrée, espace, retour arrière, tabulation, majuscule + tabulation, échappement, début, fin, page précédente, page suivante, insertion, suppression, flèches, touches F1 à F12, pavé numérique, touche applications, impression d'écran, pause.
+Le bramigraphe menu (alt) est envoyé comme la touche alt.
+Les bramigraphes qui ne sont pas des touches (verrouillage des majuscules, verrouillage numérique...) ne sont pas envoyés.
+Pour changer d'application avec les raccourcis Windows + lettre du b.note, ou revenir au menu des applications, utilisez les touches habituelles : ces raccourcis restent actifs pendant le contrôle à distance.
+
+L'afficheur braille
+Si le réglage "braille" est activé, l'afficheur du b.note présente le braille de NVDA :
+* le b.note indique à NVDA la taille de son afficheur,
+* les touches avant et arrière font défiler le braille de NVDA,
+* les boutons de routage du curseur déplacent le curseur sur l'ordinateur.
+Si le réglage est désactivé, ou en mode local, l'afficheur présente l'état de la connexion.
+
+Le son
+Le protocole NVDA Remote n'envoie pas de flux audio : l'ordinateur envoie à NVDA du texte à dire, des bips (fréquence et durée) et le nom des fichiers de sons de NVDA.
+Si le réglage "son" est activé et en mode contrôle à distance, le b.note :
+* dit le texte reçu avec sa synthèse vocale (voix, langue et vitesse des réglages de la parole). Les textes reçus sont lus à la suite, et la lecture s'arrête lorsque NVDA interrompt sa parole,
+* joue les bips reçus avec leur fréquence, leur durée et leur balance gauche / droite,
+* joue un son équivalent aux sons de NVDA (mode navigation, mode focus, erreur, démarrage...). Il s'agit de sons de remplacement générés par le b.note, qui ne sont pas identiques à ceux de NVDA. Un son inconnu est remplacé par un petit bip.
+Les sons de l'ordinateur autres que ceux de NVDA (musique, vidéos, système) ne sont pas transmis.
+Le volume est celui de la parole du b.note : réglez-le avec les commandes de volume habituelles.
+
+Le menu de l'application
+* Connecter / Déconnecter : ouvre ou ferme la connexion avec le serveur.
+* Contrôle à distance / Mode local : bascule d'un mode à l'autre (comme la touche action).
+* État : affiche l'état de la connexion et le mode.
+* Réglages : ouvre la boîte de dialogue des réglages. Si vous êtes connecté, la connexion est rétablie avec les nouveaux réglages.
+
+Certificat du serveur
+La connexion est chiffrée (TLS). Si le serveur présente un certificat qui ne peut pas être vérifié (certificat auto-signé, ce qui est fréquent pour un serveur NVDA Remote personnel), le b.note ne se connecte pas et affiche l'empreinte du certificat.
+Comparez cette empreinte (SHA-256) avec celle que vous donne l'administrateur du serveur. Si elle est identique, répondez "oui" à la question : le b.note mémorise l'empreinte pour ce serveur et se connecte. Si vous changez le serveur ou la clé dans les réglages, l'empreinte mémorisée est oubliée.
+Répondez "non" si vous n'êtes pas sûr du serveur.
+
+Limites
+* Une seule connexion à la fois.
+* Le presse-papiers n'est pas partagé entre le b.note et l'ordinateur.
+* La séquence de sécurité Ctrl + Alt + Suppr n'est pas envoyée.
+* L'application contrôle l'ordinateur comme un clavier : elle ne remplace pas les fonctions de NVDA du côté de l'ordinateur.
+* Les touches de l'ordinateur qui n'existent pas sur le b.note (touche Windows seule, verrouillage des majuscules...) ne peuvent pas être envoyées.
+
+En cas de problème
+* "Impossible de se connecter au serveur" : vérifiez que le b.note est connecté en wifi, puis l'adresse et le port du serveur.
+* "Aucun NVDA connecté sur ce canal" : vérifiez que NVDA est connecté sur l'ordinateur, en mode contrôlé, avec la même clé.
+* "La version du serveur n'est pas supportée" : le serveur utilise un protocole trop ancien.
+* Les touches envoyées ne donnent pas les bons caractères : vérifiez le réglage "disposition du clavier de l'ordinateur".
+* Pas de son : vérifiez que le réglage "son" est activé, que vous êtes en mode contrôle à distance et que le volume n'est pas à zéro.
