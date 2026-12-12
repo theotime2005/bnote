@@ -152,11 +152,9 @@ class NvdaRemoteApp(BnoteApp):
         self._focused = True
         state = self._client.state
         if state == ConnectionState.DISCONNECTED:
-            if not self._is_configured():
-                # No session: choose a saved device or give the server and the key.
-                self._exec_connect()
-            elif self._settings()["auto_connect"]:
-                self._connect()
+            # Reconnect the session in memory, or without session choose a saved device or give the server and
+            # the key. A session is forgotten by the "disconnect" command.
+            self._exec_connect()
         elif state == ConnectionState.CONNECTED and self._followers > 0:
             self._set_remote_mode(True)
         self.set_data_line()

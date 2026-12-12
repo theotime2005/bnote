@@ -334,10 +334,6 @@ class SettingsApp(BnoteApp):
                 "action": self.__dialog_set_settings,
                 "action_param": {"section": "nvda_remote", "key": "layout"},
             },
-            ("nvda_remote", "auto_connect"): {
-                "action": self.__dialog_set_settings,
-                "action_param": {"section": "nvda_remote", "key": "auto_connect"},
-            },
             ("math", "format"): {
                 "action": self.__dialog_set_settings,
                 "action_param": {"section": "math", "key": "format"},
@@ -1120,12 +1116,6 @@ class SettingsApp(BnoteApp):
                             name=_("&keyboard layout of the computer"),
                             **self.__action_and_action_param[
                                 ("nvda_remote", "layout")
-                            ],
-                        ),
-                        ui.UiMenuItem(
-                            name=_("&connect automatically"),
-                            **self.__action_and_action_param[
-                                ("nvda_remote", "auto_connect")
                             ],
                         ),
                     ],
@@ -2240,14 +2230,6 @@ class SettingsApp(BnoteApp):
             dialog_box_param_name=_("&keyboard layout of the computer"),
             section="nvda_remote",
             key="layout",
-        )
-        self.__append_line_in_document(
-            param_label=_("connect automatically"),
-            param_value=self.__get_settings_value("nvda_remote", "auto_connect"),
-            dialog_box_name=_("nvda remote"),
-            dialog_box_param_name=_("&connect automatically"),
-            section="nvda_remote",
-            key="auto_connect",
         )
 
         self.__append_line_in_document()
