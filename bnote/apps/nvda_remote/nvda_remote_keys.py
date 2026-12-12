@@ -87,9 +87,11 @@ EXTENDED_KEYS = frozenset(
 FLAG_SHIFT = 0x01
 FLAG_CTRL = 0x02
 FLAG_ALT = 0x04
+FLAG_WIN = 0x08
 
 # Modifiers VK in the order they are pressed.
 _MODIFIERS = (
+    (FLAG_WIN, VK_LWIN),
     (FLAG_CTRL, VK_CONTROL),
     (FLAG_ALT, VK_MENU),
     (FLAG_SHIFT, VK_SHIFT),
@@ -303,6 +305,8 @@ BRAMIGRAPH_TO_VK = {
     "BRAMIGRAPH_BREAK": VK_PAUSE,
     # Alt alone (bramigraph "menu") is a tap of the Alt key on the remote computer.
     "BRAMIGRAPH_MENU": VK_MENU,
+    # Windows key alone (start menu).
+    "BRAMIGRAPH_LWIN": VK_LWIN,
 }
 
 
@@ -316,9 +320,11 @@ def bramigraph_to_keys(bramigraph_name, modifier=0):
     vk_code = BRAMIGRAPH_TO_VK.get(bramigraph_name)
     if vk_code is None:
         return []
+    # Do not press Alt (or the Windows key) twice if it is already in the modifiers.
     if vk_code == VK_MENU:
-        # Do not press Alt twice if Alt is already in the modifiers.
         modifier &= ~FLAG_ALT
+    elif vk_code == VK_LWIN:
+        modifier &= ~FLAG_WIN
     return _with_modifiers(modifier, key_tap(vk_code))
 
 

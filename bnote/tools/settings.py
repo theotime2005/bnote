@@ -140,8 +140,6 @@ class Settings(metaclass=SingletonMeta):
                 "key": "",
                 # Receive the speech, the tones and the sounds of the controlled computer.
                 "sound": True,
-                # Receive the braille of the controlled computer.
-                "braille": True,
                 # Keyboard layout of the controlled computer: "fr" (azerty) or "us" (qwerty).
                 "layout": "fr",
                 "auto_connect": True,
@@ -279,7 +277,6 @@ class Settings(metaclass=SingletonMeta):
                 "server": re.compile(".*"),
                 "key": re.compile(".*"),
                 "sound": (True, False),
-                "braille": (True, False),
                 "layout": ("fr", "us"),
                 "auto_connect": (True, False),
                 "trusted_fingerprint": re.compile(".*"),

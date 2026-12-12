@@ -211,6 +211,25 @@ class KeysTest(unittest.TestCase):
             len(keys.bramigraph_to_keys("BRAMIGRAPH_MENU", keys.FLAG_ALT)), 2
         )
 
+    def test_windows_key(self):
+        events = keys.character_to_keys("d", keys.FLAG_WIN)
+        self.assertEqual(
+            [(vk, pressed) for vk, _, pressed in events],
+            [
+                (keys.VK_LWIN, True),
+                (ord("D"), True),
+                (ord("D"), False),
+                (keys.VK_LWIN, False),
+            ],
+        )
+        self.assertTrue(events[0][1], "the Windows key is an extended key")
+        # Windows key alone: one tap, not pressed twice.
+        alone = keys.bramigraph_to_keys("BRAMIGRAPH_LWIN", keys.FLAG_WIN)
+        self.assertEqual(
+            [(vk, pressed) for vk, _, pressed in alone],
+            [(keys.VK_LWIN, True), (keys.VK_LWIN, False)],
+        )
+
     def test_all_bramigraphs_exist_in_bnote(self):
         """Every name of the table must be a member of Keyboard.BrailleFunction."""
         source = (HERE.parent.parent / "tools" / "keyboard.py").read_text(
