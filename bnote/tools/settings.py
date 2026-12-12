@@ -142,7 +142,6 @@ class Settings(metaclass=SingletonMeta):
                 "sound": True,
                 # Keyboard layout of the controlled computer: "fr" (azerty) or "us" (qwerty).
                 "layout": "fr",
-                "auto_connect": True,
                 # Fingerprint of the certificate of the server, accepted by the user.
                 "trusted_fingerprint": "",
                 # Saved devices: list of {"name", "server", "key", "trusted_fingerprint"}.
@@ -280,7 +279,6 @@ class Settings(metaclass=SingletonMeta):
                 "key": re.compile(".*"),
                 "sound": (True, False),
                 "layout": ("fr", "us"),
-                "auto_connect": (True, False),
                 "trusted_fingerprint": re.compile(".*"),
                 "devices": [],
             },

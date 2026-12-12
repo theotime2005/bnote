@@ -64,10 +64,9 @@ Les préférences
 Les réglages de l'application se trouvent dans les préférences du b.note, dans la section "NVDA Remote" (menu "NVDA Remote" des préférences). Ils ne sont pas dans l'application elle-même.
 * Son : si ce réglage est activé, le b.note diffuse la parole, les bips et les sons de NVDA reçus de l'ordinateur. S'il est désactivé, le b.note reste silencieux pendant le contrôle à distance.
 * Disposition du clavier de l'ordinateur (dans les préférences) : "français (azerty)" ou "anglais (qwerty)". Elle doit être la même que celle de Windows sur l'ordinateur (voir "Le clavier braille").
-* Se connecter automatiquement : si ce réglage est activé, le b.note se reconnecte à la connexion en cours dès que vous ouvrez l'application. Une connexion que vous avez fermée avec la commande "déconnecter" est oubliée : il n'y a alors pas de reconnexion automatique.
 
 Se connecter
-Utilisez la commande "connecter" du menu : elle ouvre la liste des appareils enregistrés, ou le formulaire de nouvelle connexion s'il n'y en a pas. Si une connexion est déjà en mémoire (par exemple après un redémarrage du b.note), la commande se reconnecte à celle-ci, et c'est ce que fait la connexion automatique à l'ouverture de l'application.
+Utilisez la commande "connecter" du menu : elle ouvre la liste des appareils enregistrés, ou le formulaire de nouvelle connexion s'il n'y en a pas. Si une connexion est déjà en mémoire (par exemple après un redémarrage du b.note), la commande se reconnecte à celle-ci, et c'est ce que fait l'ouverture de l'application. Une connexion fermée avec la commande "déconnecter" est oubliée : il n'y a alors pas de reconnexion.
 Le b.note annonce son état :
 * "connexion" : la connexion au serveur est en cours.
 * "connecté, en attente d'un ordinateur à contrôler" : le b.note est sur le canal, l'ordinateur n'est pas encore connecté.
