@@ -133,9 +133,9 @@ class Settings(metaclass=SingletonMeta):
             "eole": {"user_name": "", "token": ""},
             "translator": {"base_language": "French", "translate_language": "English"},
             "nvda_remote": {
-                # Address of the relay server: "host" or "host:port" (default port 6837).
+                # Session: address of the relay server ("host" or "host:port", default port 6837) and
+                # key of the channel, shared with the NVDA to control. Forgotten by the disconnection.
                 "server": "",
-                # Key of the channel, shared with the NVDA to control.
                 "key": "",
                 # Receive the speech, the tones and the sounds of the controlled computer.
                 "sound": True,
@@ -144,6 +144,8 @@ class Settings(metaclass=SingletonMeta):
                 "auto_connect": True,
                 # Fingerprint of the certificate of the server, accepted by the user.
                 "trusted_fingerprint": "",
+                # Saved devices: list of {"name", "server", "key", "trusted_fingerprint"}.
+                "devices": [],
             },
             "stm32": {
                 "name": "",
@@ -278,6 +280,7 @@ class Settings(metaclass=SingletonMeta):
                 "layout": ("fr", "us"),
                 "auto_connect": (True, False),
                 "trusted_fingerprint": re.compile(".*"),
+                "devices": [],
             },
             "stm32": {
                 "name": "",

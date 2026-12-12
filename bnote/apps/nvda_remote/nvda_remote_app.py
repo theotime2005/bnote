@@ -94,6 +94,7 @@ class NvdaRemoteApp(BnoteApp):
             )
         else:
             items.append(ui.UiMenuItem(name=_("&connect"), action=self._exec_connect))
+        items.append(ui.UiMenuItem(name=_("de&vices"), action=self._exec_devices))
         items.append(
             ui.UiMenuItem(
                 name=(_("&local mode") if self._remote_mode else _("&remote control")),
@@ -141,8 +142,8 @@ class NvdaRemoteApp(BnoteApp):
         state = self._client.state
         if state == ConnectionState.DISCONNECTED:
             if not self._is_configured():
-                # First use: ask the server and the key.
-                self._exec_settings()
+                # No session: choose a saved device or give the server and the key.
+                self._exec_connect()
             elif self._settings()["auto_connect"]:
                 self._connect()
         elif state == ConnectionState.CONNECTED and self._followers > 0:
@@ -168,7 +169,7 @@ class NvdaRemoteApp(BnoteApp):
         host, port = parse_address(self._settings()["server"])
         key = self._settings()["key"].strip()
         if not host or not key:
-            return self._exec_settings()
+            return self._exec_connect()
         self._connection_error_said = False
         self._client.connect(
             host, port, key, self._settings().get("trusted_fingerprint", "")
@@ -177,13 +178,30 @@ class NvdaRemoteApp(BnoteApp):
         self.set_data_line()
 
     def _exec_connect(self):
-        self._connect()
+        """
+        Reconnect the session of the settings, else choose a saved device or enter a new connection.
+        """
+        if self._is_configured():
+            self._connect()
+        elif self._devices():
+            self._show_devices()
+        else:
+            self._show_connection_form()
 
     def _exec_disconnect(self):
+        """
+        Close the connection and forget the session (server, key and trusted certificate):
+        the application does not reconnect by itself. The saved devices are kept.
+        """
         self._remote_mode = False
         self._client.disconnect()
         self._followers = 0
         self._remote_braille = None
+        settings = self._settings()
+        settings["server"] = ""
+        settings["key"] = ""
+        settings["trusted_fingerprint"] = ""
+        Settings().save()
         speak(_("disconnected"))
         self.set_data_line()
 
@@ -330,7 +348,11 @@ class NvdaRemoteApp(BnoteApp):
         )
 
     def _exec_trust_certificate(self, fingerprint):
-        self._settings()["trusted_fingerprint"] = fingerprint
+        settings = self._settings()
+        settings["trusted_fingerprint"] = fingerprint
+        device = self._find_device_of_session()
+        if device is not None:
+            device["trusted_fingerprint"] = fingerprint
         Settings().save()
         self._connect()
 
@@ -339,23 +361,198 @@ class NvdaRemoteApp(BnoteApp):
         self._remote_braille = dots
 
     # --------------------
+    # Saved devices: list of {"name", "server", "key", "trusted_fingerprint"} in the settings.
+    def _devices(self):
+        return self._settings()["devices"]
+
+    def _device_by_name(self, name):
+        for device in self._devices():
+            if device["name"] == name:
+                return device
+        return None
+
+    def _find_device_of_session(self):
+        """The saved device that is the current session, or None."""
+        settings = self._settings()
+        for device in self._devices():
+            if (
+                device["server"] == settings["server"]
+                and device["key"] == settings["key"]
+            ):
+                return device
+        return None
+
+    def _show_devices(self):
+        """Dialog box to connect to a saved device, to add, to edit or to delete a device."""
+        names = [device["name"] for device in self._devices()]
+        items = []
+        buttons = []
+        if names:
+            items.append(ui.UiListBox(name=_("&device"), value=("device", names)))
+            buttons.append(
+                ui.UiButton(name=_("&connect"), action=self._exec_connect_device)
+            )
+        buttons.append(
+            ui.UiButton(name=_("&new connection"), action=self._show_connection_form)
+        )
+        if names:
+            buttons.append(ui.UiButton(name=_("&edit"), action=self._exec_edit_device))
+            buttons.append(
+                ui.UiButton(name=_("&delete"), action=self._exec_ask_delete_device)
+            )
+        buttons.append(ui.UiButton(name=_("&cancel"), action=self._exec_cancel_dialog))
+        self._current_dialog = ui.UiDialogBox(
+            name=_("nvda remote devices"),
+            item_list=items + buttons,
+            action_cancelable=self._exec_cancel_dialog,
+        )
+
+    def _exec_devices(self):
+        self._show_devices()
+
+    def _selected_device(self):
+        return self._device_by_name(self._current_dialog.get_values().get("device"))
+
+    def _exec_connect_device(self):
+        device = self._selected_device()
+        if device is None:
+            return
+        settings = self._settings()
+        settings["server"] = device["server"]
+        settings["key"] = device["key"]
+        settings["trusted_fingerprint"] = device.get("trusted_fingerprint", "")
+        Settings().save()
+        self._connect()
+
+    def _exec_ask_delete_device(self):
+        device = self._selected_device()
+        if device is None:
+            return
+        self._current_dialog = ui.UiMessageDialogBox(
+            name=_("delete a device"),
+            message=_("delete the device ") + device["name"] + "?",
+            buttons=[
+                ui.UiButton(
+                    name=_("&yes"),
+                    action=self._exec_delete_device,
+                    action_param={"name": device["name"]},
+                ),
+                ui.UiButton(name=_("&no"), action=self._exec_cancel_dialog),
+            ],
+            action_cancelable=self._exec_cancel_dialog,
+        )
+
+    def _exec_delete_device(self, name):
+        settings = self._settings()
+        settings["devices"] = [d for d in self._devices() if d["name"] != name]
+        Settings().save()
+        speak(_("device deleted"))
+
+    def _exec_edit_device(self):
+        device = self._selected_device()
+        if device is not None:
+            self._show_connection_form(edit_name=device["name"])
+
+    def _show_connection_form(self, values=None, edit_name=None):
+        """
+        Form of a connection: name, server and key.
+        :param values: values to show (after an error), default the values of the device being edited
+        :param edit_name: name of the saved device to edit, None for a new connection
+        With a new connection, the device is saved only if a name is given.
+        """
+        if values is None:
+            device = self._device_by_name(edit_name) if edit_name else None
+            values = {
+                "name": device["name"] if device else "",
+                "server": device["server"] if device else "",
+                "key": device["key"] if device else "",
+            }
+        if edit_name:
+            name_label = _("&name")
+            ok_button = ui.UiButton(
+                name=_("&save"),
+                action=self._exec_valid_connection_form,
+                action_param={"edit_name": edit_name},
+            )
+        else:
+            name_label = _("&name (to save the device, optional)")
+            ok_button = ui.UiButton(
+                name=_("&connect"),
+                action=self._exec_valid_connection_form,
+                action_param={"edit_name": None},
+            )
+        self._current_dialog = ui.UiDialogBox(
+            name=_("nvda remote connection"),
+            item_list=[
+                ui.UiEditBox(name=name_label, value=("name", values["name"])),
+                ui.UiEditBox(name=_("ser&ver"), value=("server", values["server"])),
+                ui.UiEditBox(name=_("&key"), value=("key", values["key"])),
+                ok_button,
+                ui.UiButton(name=_("&cancel"), action=self._exec_cancel_dialog),
+            ],
+            action_cancelable=self._exec_cancel_dialog,
+        )
+
+    def _connection_form_error(self, message, values, edit_name):
+        self._current_dialog = ui.UiInfoDialogBox(
+            message=message,
+            action=self._show_connection_form,
+            action_param={"values": values, "edit_name": edit_name},
+        )
+
+    def _exec_valid_connection_form(self, edit_name):
+        values = self._current_dialog.get_values()
+        values = {key: values[key].strip() for key in ("name", "server", "key")}
+        host, _port = parse_address(values["server"])
+        if not host or not values["key"]:
+            return self._connection_form_error(
+                _("the server and the key are required"), values, edit_name
+            )
+        name = values["name"]
+        if edit_name and not name:
+            return self._connection_form_error(
+                _("the name is required"), values, edit_name
+            )
+        same_name = self._device_by_name(name) if name else None
+        if name and same_name is not None and same_name["name"] != edit_name:
+            return self._connection_form_error(
+                _("a device with this name already exists"), values, edit_name
+            )
+        if edit_name:
+            device = self._device_by_name(edit_name)
+            if (device["server"], device["key"]) != (values["server"], values["key"]):
+                # A trusted certificate belongs to a server.
+                device["trusted_fingerprint"] = ""
+            device.update(values)
+            Settings().save()
+            speak(_("device saved"))
+            return
+        # New connection: connect, and save the device if it has a name.
+        settings = self._settings()
+        settings["server"] = values["server"]
+        settings["key"] = values["key"]
+        settings["trusted_fingerprint"] = ""
+        if name:
+            settings["devices"] = self._devices() + [
+                dict(values, trusted_fingerprint="")
+            ]
+        Settings().save()
+        self._connect()
+
+    # --------------------
     # Dialog boxes.
     def _exec_state(self):
         self._current_dialog = ui.UiInfoDialogBox(
             message=self._status_text(), action=self._exec_cancel_dialog
         )
 
-    def _exec_settings(self, values=None):
-        settings = dict(self._settings())
-        if values:
-            settings.update(values)
+    def _exec_settings(self):
+        settings = self._settings()
         layouts = remote_keys.LAYOUTS
         layout = settings["layout"] if settings["layout"] in layouts else layouts[0]
         self._current_dialog = ui.UiDialogBox(
             name=_("nvda remote settings"),
             item_list=[
-                ui.UiEditBox(name=_("ser&ver"), value=("server", settings["server"])),
-                ui.UiEditBox(name=_("&key"), value=("key", settings["key"])),
                 ui.UiCheckBox(name=_("&sound"), value=("sound", settings["sound"])),
                 ui.UiListBox(
                     name=_("keyboard &layout of the computer"),
@@ -382,27 +579,8 @@ class NvdaRemoteApp(BnoteApp):
         values["layout"] = remote_keys.LAYOUTS[
             self._layout_names().index(values["layout"])
         ]
-        host, _port = parse_address(values["server"])
-        if not host or not values["key"].strip():
-            self._current_dialog = ui.UiInfoDialogBox(
-                message=_("the server and the key are required"),
-                action=self._exec_settings,
-                action_param={"values": values},
-            )
-            return
-        old = self._settings()
-        if values["server"] != old["server"] or values["key"] != old["key"]:
-            # A trusted certificate belongs to a server.
-            values["trusted_fingerprint"] = ""
-        old.update(values)
-        old["server"] = old["server"].strip()
-        old["key"] = old["key"].strip()
+        self._settings().update(values)
         Settings().save()
-        if self._client.state != ConnectionState.DISCONNECTED:
-            # Use the new parameters.
-            self._connect()
-        elif old["auto_connect"] and self._focused:
-            self._connect()
 
     # --------------------
     # Key event functions.

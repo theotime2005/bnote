@@ -5,8 +5,10 @@ Introduction
 Ce dont vous avez besoin
 Préparer l'ordinateur à contrôler
 Ouvrir l'application
+Les appareils enregistrés
 Réglages de l'application
 Se connecter
+Se déconnecter
 Contrôle à distance et mode local
 Utiliser le b.note pour contrôler l'ordinateur
 Le pavé de droite
@@ -45,17 +47,27 @@ Par défaut, l'application n'est pas visible. Pour l'afficher :
 3. Réglez "NVDA Remote" sur "dans le menu principal des applications" ou sur "dans le menu plus d'applications".
 Ouvrez ensuite l'application NVDA Remote depuis le menu des applications (raccourci Windows + n lorsqu'elle est dans le menu principal).
 
+Les appareils enregistrés
+Un appareil est un ordinateur que vous contrôlez régulièrement. Il est enregistré avec :
+* un nom, que vous choisissez ("Maison", "Bureau"...),
+* le serveur : l'adresse du serveur relais, par exemple "exemple.org" ou "exemple.org:6837". Si vous n'indiquez pas de port, le port 6837 est utilisé. Une adresse commençant par "nvdaremote://" est acceptée,
+* la clé du canal, identique à celle de l'ordinateur.
+La commande "appareils" du menu ouvre la liste des appareils enregistrés. Elle propose :
+* Connecter : se connecter à l'appareil choisi dans la liste,
+* Nouvelle connexion : saisir un serveur et une clé. Si vous donnez aussi un nom, l'appareil est enregistré ; sinon la connexion est utilisée une seule fois,
+* Modifier : changer le nom, le serveur ou la clé de l'appareil choisi (le nom doit être unique),
+* Supprimer : effacer l'appareil choisi, après confirmation.
+Lorsque vous ouvrez l'application sans connexion en cours, la liste des appareils s'affiche. S'il n'y en a pas encore, le formulaire de nouvelle connexion s'affiche.
+Si vous avez approuvé le certificat d'un serveur (voir "Certificat du serveur"), il est mémorisé avec l'appareil.
+
 Réglages de l'application
-À la première ouverture, la boîte de dialogue des réglages s'ouvre. Vous pouvez aussi l'ouvrir par la commande "réglages" du menu de l'application.
-* Serveur : l'adresse du serveur relais, par exemple "exemple.org" ou "exemple.org:6837". Si vous n'indiquez pas de port, le port 6837 est utilisé. Une adresse commençant par "nvdaremote://" est acceptée.
-* Clé : la clé du canal, identique à celle de l'ordinateur.
+La commande "réglages" du menu de l'application ouvre la boîte de dialogue des réglages :
 * Son : si ce réglage est activé, le b.note diffuse la parole, les bips et les sons de NVDA reçus de l'ordinateur. S'il est désactivé, le b.note reste silencieux pendant le contrôle à distance.
 * Disposition du clavier de l'ordinateur : "français (azerty)" ou "anglais (qwerty)". Elle doit être la même que celle de Windows sur l'ordinateur (voir "Le clavier braille").
-* Se connecter automatiquement : si ce réglage est activé, le b.note se connecte au serveur dès que vous ouvrez l'application.
-Le serveur et la clé sont obligatoires.
+* Se connecter automatiquement : si ce réglage est activé, le b.note se reconnecte à la connexion en cours dès que vous ouvrez l'application. Une connexion que vous avez fermée avec la commande "déconnecter" est oubliée : il n'y a alors pas de reconnexion automatique.
 
 Se connecter
-Si la connexion automatique est activée, le b.note se connecte à l'ouverture de l'application. Sinon, utilisez la commande "connecter" du menu.
+Utilisez la commande "connecter" du menu : elle ouvre la liste des appareils enregistrés, ou le formulaire de nouvelle connexion s'il n'y en a pas. Si une connexion est déjà en mémoire (par exemple après un redémarrage du b.note), la commande se reconnecte à celle-ci, et c'est ce que fait la connexion automatique à l'ouverture de l'application.
 Le b.note annonce son état :
 * "connexion" : la connexion au serveur est en cours.
 * "connecté, en attente d'un ordinateur à contrôler" : le b.note est sur le canal, l'ordinateur n'est pas encore connecté.
@@ -63,6 +75,9 @@ Le b.note annonce son état :
 * "impossible de se connecter au serveur, nouvel essai dans quelques secondes" : le b.note réessaie seul toutes les 5 secondes. Pour arrêter, utilisez la commande "déconnecter".
 La commande "état" du menu affiche l'état courant sur l'afficheur braille.
 La connexion reste ouverte lorsque vous changez d'application. Elle est fermée par la commande "déconnecter" ou à l'arrêt du b.note.
+
+Se déconnecter
+La commande "déconnecter" du menu ferme la connexion et oublie la session : le serveur, la clé et le certificat approuvé de la connexion en cours sont effacés, et le b.note ne se reconnecte pas tout seul. Les appareils enregistrés ne sont pas touchés : pour vous reconnecter, choisissez-en un avec la commande "connecter".
 
 Contrôle à distance et mode local
 L'application a deux modes.
@@ -114,14 +129,15 @@ Les sons de l'ordinateur autres que ceux de NVDA (musique, vidéos, système) ne
 Le volume est celui de la parole du b.note : réglez-le avec les commandes de volume habituelles.
 
 Le menu de l'application
-* Connecter / Déconnecter : ouvre ou ferme la connexion avec le serveur.
+* Connecter / Déconnecter : ouvre la connexion avec un appareil enregistré ou un nouveau serveur, ou la ferme en oubliant la session.
+* Appareils : gère la liste des appareils enregistrés (connecter, nouvelle connexion, modifier, supprimer).
 * Contrôle à distance / Mode local : bascule d'un mode à l'autre (comme la combinaison haut + bas du bloc de gauche).
 * État : affiche l'état de la connexion et le mode.
-* Réglages : ouvre la boîte de dialogue des réglages. Si vous êtes connecté, la connexion est rétablie avec les nouveaux réglages.
+* Réglages : ouvre la boîte de dialogue des réglages (son, disposition du clavier, connexion automatique).
 
 Certificat du serveur
 La connexion est chiffrée (TLS). Si le serveur présente un certificat qui ne peut pas être vérifié (certificat auto-signé, ce qui est fréquent pour un serveur NVDA Remote personnel), le b.note ne se connecte pas et affiche l'empreinte du certificat.
-Comparez cette empreinte (SHA-256) avec celle que vous donne l'administrateur du serveur. Si elle est identique, répondez "oui" à la question : le b.note mémorise l'empreinte pour ce serveur et se connecte. Si vous changez le serveur ou la clé dans les réglages, l'empreinte mémorisée est oubliée.
+Comparez cette empreinte (SHA-256) avec celle que vous donne l'administrateur du serveur. Si elle est identique, répondez "oui" à la question : le b.note mémorise l'empreinte pour ce serveur et se connecte. Si vous modifiez le serveur ou la clé d'un appareil, l'empreinte mémorisée est oubliée.
 Répondez "non" si vous n'êtes pas sûr du serveur.
 
 Limites
