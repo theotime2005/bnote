@@ -11,7 +11,7 @@ Control a computer from the bnote with the "remote control" function of NVDA (NV
    are the arrows of Windows, the braille keyboard types the text, the bramigraphs are the special keys),
  - the speech, the tones, the sounds and the braille of NVDA of the controlled computer are received,
  - in "local mode" the bnote works as usual (menu, settings), the connection stays open.
-The action key (left bloc) switches between the local mode and the remote mode.
+The keys up + down of the left bloc switch between the local mode and the remote mode.
 """
 
 from bnote.apps.bnote_app import BnoteApp, FunctionId
@@ -414,8 +414,9 @@ class NvdaRemoteApp(BnoteApp):
             return False
         log.info("key_id={}".format(key_id))
         if not self.in_menu_or_in_dialog():
-            if key_id == Keyboard.KeyId.KEY_ACTION and modifier == 0:
-                # The action key switches between the local mode and the remote mode.
+            if key_id == Keyboard.KeyId.KEY_AUTOSCROLL and modifier == 0:
+                # Left bloc, key up + key down (KEY_AUTOSCROLL, used only by the editors) switches between
+                # the local mode and the remote mode.
                 self._set_remote_mode(not self._remote_mode)
                 return True
             if self._remote_mode and self._remote_command(modifier, key_id):
@@ -537,7 +538,7 @@ class NvdaRemoteApp(BnoteApp):
             text = _("connected, remote control")
         elif self._followers:
             text = _(
-                "connected, local mode, press the action key to control the computer"
+                "connected, local mode, press up + down of the left bloc to control the computer"
             )
         else:
             text = _("connected, waiting for a computer to control")

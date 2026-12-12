@@ -69,7 +69,7 @@ Contrôle à distance et mode local
 L'application a deux modes.
 * Le mode contrôle à distance : les touches du b.note sont envoyées à l'ordinateur et l'afficheur braille présente le braille de NVDA.
 * Le mode local : le b.note fonctionne normalement. L'afficheur présente l'état de la connexion, les menus et les boîtes de dialogue sont utilisables. L'ordinateur ne reçoit aucune touche et le son de l'ordinateur n'est pas diffusé.
-La touche action (bloc de gauche) bascule d'un mode à l'autre. Le b.note annonce "contrôle à distance" ou "mode local". La commande "contrôle à distance" / "mode local" du menu fait la même chose.
+La combinaison haut + bas du bloc de gauche (les deux touches appuyées ensemble) bascule d'un mode à l'autre. Le b.note annonce "contrôle à distance" ou "mode local". La commande "contrôle à distance" / "mode local" du menu fait la même chose.
 Lorsque l'ordinateur est disponible, l'application passe automatiquement en contrôle à distance si elle est affichée. Elle repasse en mode local si vous ouvrez une autre application, si l'ordinateur se déconnecte ou si la connexion est perdue.
 Pour utiliser le menu pendant le contrôle à distance, appuyez sur la touche menu (bloc de gauche). Pour revenir au menu des applications, appuyez sur la touche applications.
 
@@ -115,7 +115,7 @@ Le volume est celui de la parole du b.note : réglez-le avec les commandes de vo
 
 Le menu de l'application
 * Connecter / Déconnecter : ouvre ou ferme la connexion avec le serveur.
-* Contrôle à distance / Mode local : bascule d'un mode à l'autre (comme la touche action).
+* Contrôle à distance / Mode local : bascule d'un mode à l'autre (comme la combinaison haut + bas du bloc de gauche).
 * État : affiche l'état de la connexion et le mode.
 * Réglages : ouvre la boîte de dialogue des réglages. Si vous êtes connecté, la connexion est rétablie avec les nouveaux réglages.
 
