@@ -1,7 +1,7 @@
 """
 bnote project
 Date : 2026-12-12
-Licence : Ce fichier est libre de droit. Vous pouvez le modifier et le redistribuer à votre guise.
+Licence : This file is free of rights. You can modify and redistribute it as you wish.
 
 Conversion of bnote keys to the Windows keys sent to NVDA Remote.
 
@@ -214,6 +214,11 @@ def _with_modifiers(modifier, events):
         + events
         + [_release(vk) for vk in reversed(pressed)]
     )
+
+
+def with_insert(events):
+    """Keys sent with the Insert key held (the NVDA key)."""
+    return [_press(VK_INSERT)] + list(events) + [_release(VK_INSERT)]
 
 
 def character_to_keys(character, modifier=0, layout=LAYOUT_FR):

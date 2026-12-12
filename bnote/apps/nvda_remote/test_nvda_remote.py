@@ -1,7 +1,7 @@
 """
 bnote project
 Date : 2026-12-12
-Licence : Ce fichier est libre de droit. Vous pouvez le modifier et le redistribuer à votre guise.
+Licence : This file is free of rights. You can modify and redistribute it as you wish.
 
 Tests of the pure modules of the NVDA Remote application (no bnote device, no vlc needed).
 Run directly (do not import the bnote package, it needs the device):  python3 bnote/apps/nvda_remote/test_nvda_remote.py
@@ -75,7 +75,7 @@ class MessageDispatchTest(unittest.TestCase):
             {"type": "client_joined", "client": {"id": 3, "connection_type": "slave"}}
         )
         handle({"type": "client_left", "client": {"id": 1, "connection_type": "slave"}})
-        handle({"type": "speak", "sequence": ["Bonjour", ["IndexCommand", {}]]})
+        handle({"type": "speak", "sequence": ["Hello", ["IndexCommand", {}]]})
         handle({"type": "speak", "sequence": [["IndexCommand", {}]]})
         handle({"type": "cancel"})
         handle({"type": "pause_speech", "switch": True})
@@ -90,7 +90,7 @@ class MessageDispatchTest(unittest.TestCase):
                 ("joined", {"followers": 1}),
                 ("followers", {"followers": 2}),
                 ("followers", {"followers": 1}),
-                ("speak", {"text": "Bonjour"}),
+                ("speak", {"text": "Hello"}),
                 ("cancel", {}),
                 ("pause", {"switch": True}),
                 ("tone", {"hz": 440.0, "length": 50, "left": 50, "right": 50}),
@@ -229,6 +229,19 @@ class KeysTest(unittest.TestCase):
             [(vk, pressed) for vk, _, pressed in alone],
             [(keys.VK_LWIN, True), (keys.VK_LWIN, False)],
         )
+
+    def test_with_insert(self):
+        events = keys.with_insert(keys.character_to_keys("n"))
+        self.assertEqual(
+            [(vk, pressed) for vk, _, pressed in events],
+            [
+                (keys.VK_INSERT, True),
+                (ord("N"), True),
+                (ord("N"), False),
+                (keys.VK_INSERT, False),
+            ],
+        )
+        self.assertTrue(events[0][1], "Insert is an extended key")
 
     def test_all_bramigraphs_exist_in_bnote(self):
         """Every name of the table must be a member of Keyboard.BrailleFunction."""
@@ -410,12 +423,10 @@ class ClientNetworkTest(unittest.TestCase):
             {"type": "join", "channel": "secret", "connection_type": "master"},
         )
         # Messages of the controlled computer.
-        self.relay.send(
-            type="speak", sequence=["Fichier", ["IndexCommand", {"index": 3}]]
-        )
+        self.relay.send(type="speak", sequence=["File", ["IndexCommand", {"index": 3}]])
         self.relay.send(type="tone", hz=880, length=30)
         self.relay.send(type="display", cells=[0x47, 0x01])
-        self.assertEqual(self.wait_event("speak")["text"], "Fichier")
+        self.assertEqual(self.wait_event("speak")["text"], "File")
         self.assertEqual(self.wait_event("tone")["hz"], 880.0)
         self.assertEqual(self.wait_event("display")["cells"], [0x47, 0x01])
         # Keys and braille info sent by the bnote.

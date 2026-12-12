@@ -326,6 +326,18 @@ class SettingsApp(BnoteApp):
                 "action": self.__dialog_set_settings,
                 "action_param": {"section": "editor", "key": "dot78_visible"},
             },
+            ("nvda_remote", "sound"): {
+                "action": self.__dialog_set_settings,
+                "action_param": {"section": "nvda_remote", "key": "sound"},
+            },
+            ("nvda_remote", "layout"): {
+                "action": self.__dialog_set_settings,
+                "action_param": {"section": "nvda_remote", "key": "layout"},
+            },
+            ("nvda_remote", "auto_connect"): {
+                "action": self.__dialog_set_settings,
+                "action_param": {"section": "nvda_remote", "key": "auto_connect"},
+            },
             ("math", "format"): {
                 "action": self.__dialog_set_settings,
                 "action_param": {"section": "math", "key": "format"},
@@ -1093,6 +1105,27 @@ class SettingsApp(BnoteApp):
                             name=_("&allow all characters"),
                             **self.__action_and_action_param[
                                 ("braille_learning", "write_all")
+                            ],
+                        ),
+                    ],
+                ),
+                ui.UiMenuBar(
+                    name=_("nvda &remote"),
+                    menu_item_list=[
+                        ui.UiMenuItem(
+                            name=_("&sound"),
+                            **self.__action_and_action_param[("nvda_remote", "sound")],
+                        ),
+                        ui.UiMenuItem(
+                            name=_("&keyboard layout of the computer"),
+                            **self.__action_and_action_param[
+                                ("nvda_remote", "layout")
+                            ],
+                        ),
+                        ui.UiMenuItem(
+                            name=_("&connect automatically"),
+                            **self.__action_and_action_param[
+                                ("nvda_remote", "auto_connect")
                             ],
                         ),
                     ],
@@ -2190,6 +2223,34 @@ class SettingsApp(BnoteApp):
         )
 
         self.__append_line_in_document()
+        # NVDA remote
+        self.__append_line_in_document(param_label=_("nvda remote"), is_tab_stop=True)
+        self.__append_line_in_document(
+            param_label=_("sound of the computer"),
+            param_value=self.__get_settings_value("nvda_remote", "sound"),
+            dialog_box_name=_("nvda remote"),
+            dialog_box_param_name=_("&sound"),
+            section="nvda_remote",
+            key="sound",
+        )
+        self.__append_line_in_document(
+            param_label=_("keyboard layout of the computer"),
+            param_value=self.__get_settings_value("nvda_remote", "layout"),
+            dialog_box_name=_("nvda remote"),
+            dialog_box_param_name=_("&keyboard layout of the computer"),
+            section="nvda_remote",
+            key="layout",
+        )
+        self.__append_line_in_document(
+            param_label=_("connect automatically"),
+            param_value=self.__get_settings_value("nvda_remote", "auto_connect"),
+            dialog_box_name=_("nvda remote"),
+            dialog_box_param_name=_("&connect automatically"),
+            section="nvda_remote",
+            key="auto_connect",
+        )
+
+        self.__append_line_in_document()
         # Update
         self.__append_line_in_document(param_label=_("update"), is_tab_stop=True)
         # self.__append_line_in_document(param_label=_("automatically check for updates"), param_value=self.__get_settings_value('update', 'auto_check'), dialog_box_name=_("update"), dialog_box_param_name=_("&auto checking"), section='update', key='auto_check')
@@ -2831,6 +2892,10 @@ class SettingsApp(BnoteApp):
 
     def __translation_settings_dict(self, in_braille=True):
         translated_dict = {
+            ("nvda_remote", "layout"): {
+                "fr": _("french (azerty)"),
+                "us": _("english (qwerty)"),
+            },
             ("math", "angle"): {"degree": _("degree"), "radian": _("radian")},
             ("math", "format"): {
                 "standard": _("standard"),

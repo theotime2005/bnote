@@ -6,7 +6,7 @@ Ce dont vous avez besoin
 Préparer l'ordinateur à contrôler
 Ouvrir l'application
 Les appareils enregistrés
-Réglages de l'application
+Les préférences
 Se connecter
 Se déconnecter
 Contrôle à distance et mode local
@@ -60,10 +60,10 @@ La commande "appareils" du menu ouvre la liste des appareils enregistrés. Elle 
 Lorsque vous ouvrez l'application sans connexion en cours, la liste des appareils s'affiche. S'il n'y en a pas encore, le formulaire de nouvelle connexion s'affiche.
 Si vous avez approuvé le certificat d'un serveur (voir "Certificat du serveur"), il est mémorisé avec l'appareil.
 
-Réglages de l'application
-La commande "réglages" du menu de l'application ouvre la boîte de dialogue des réglages :
+Les préférences
+Les réglages de l'application se trouvent dans les préférences du b.note, dans la section "NVDA Remote" (menu "NVDA Remote" des préférences). Ils ne sont pas dans l'application elle-même.
 * Son : si ce réglage est activé, le b.note diffuse la parole, les bips et les sons de NVDA reçus de l'ordinateur. S'il est désactivé, le b.note reste silencieux pendant le contrôle à distance.
-* Disposition du clavier de l'ordinateur : "français (azerty)" ou "anglais (qwerty)". Elle doit être la même que celle de Windows sur l'ordinateur (voir "Le clavier braille").
+* Disposition du clavier de l'ordinateur (dans les préférences) : "français (azerty)" ou "anglais (qwerty)". Elle doit être la même que celle de Windows sur l'ordinateur (voir "Le clavier braille").
 * Se connecter automatiquement : si ce réglage est activé, le b.note se reconnecte à la connexion en cours dès que vous ouvrez l'application. Une connexion que vous avez fermée avec la commande "déconnecter" est oubliée : il n'y a alors pas de reconnexion automatique.
 
 Se connecter
@@ -102,12 +102,13 @@ Les touches avant et arrière (bloc de gauche) font défiler l'afficheur braille
 
 Le clavier braille
 Le clavier braille écrit directement sur l'ordinateur : chaque caractère tapé est envoyé à NVDA sous forme de la touche correspondante. Les combinaisons avec contrôle ou alt fonctionnent comme sur un clavier, par exemple contrôle + c pour copier ou alt + f4 pour fermer une fenêtre.
-Le protocole NVDA Remote envoie des touches et non des caractères. Le caractère obtenu dépend donc de la disposition du clavier de l'ordinateur. Réglez "disposition du clavier de l'ordinateur" sur la bonne valeur. Avec la disposition française, les chiffres sont saisis avec majuscule, comme sur un clavier azerty.
+Le protocole NVDA Remote envoie des touches et non des caractères. Le caractère obtenu dépend donc de la disposition du clavier de l'ordinateur. Réglez "disposition du clavier de l'ordinateur" sur la bonne valeur dans les préférences. Avec la disposition française, les chiffres sont saisis avec majuscule, comme sur un clavier azerty.
 Les caractères absents de la disposition choisie (par exemple les lettres accentuées majuscules ou les caractères d'autres alphabets) ne sont pas envoyés. Le b.note émet alors un petit son d'erreur. Pour ces caractères, utilisez les combinaisons de touches de Windows (par exemple la touche morte pour les accents).
 
 Les bramigraphes
 Les bramigraphes qui correspondent à une touche du clavier sont envoyés : entrée, espace, retour arrière, tabulation, majuscule + tabulation, échappement, début, fin, page précédente, page suivante, insertion, suppression, flèches, touches F1 à F12, pavé numérique, touche applications, impression d'écran, pause.
 Le bramigraphe menu (alt) est envoyé comme la touche alt.
+Le bramigraphe insertion est la touche NVDA. Le clavier braille ne permet pas d'appuyer sur deux bramigraphes à la fois : la touche insertion est donc "collante". Appuyez sur le bramigraphe insertion (le b.note dit "insert"), puis sur la touche voulue : l'ordinateur reçoit la combinaison. Par exemple, insertion puis n ouvre le menu de NVDA, insertion puis t lit le titre de la fenêtre. Un second appui sur insertion, sans autre touche entre les deux, envoie la touche insertion seule. La touche collante est annulée si vous quittez le contrôle à distance. Avec majuscule, contrôle ou alt, le bramigraphe insertion est envoyé normalement (par exemple majuscule + insertion pour coller).
 Les bramigraphes qui ne sont pas des touches (verrouillage des majuscules, verrouillage numérique...) ne sont pas envoyés.
 La touche Windows et les raccourcis qui l'utilisent (par exemple Windows + d pour afficher le bureau, ou Windows + e) sont envoyés à l'ordinateur, de même que contrôle + et contrôle - (zoom). Les raccourcis Windows + lettre du b.note, qui ouvrent ses applications, sont donc désactivés pendant le contrôle à distance.
 Pour ouvrir une autre application du b.note, appuyez sur la touche applications, ou revenez d'abord au mode local : les raccourcis Windows + lettre du b.note fonctionnent alors normalement.
@@ -133,7 +134,6 @@ Le menu de l'application
 * Appareils : gère la liste des appareils enregistrés (connecter, nouvelle connexion, modifier, supprimer).
 * Contrôle à distance / Mode local : bascule d'un mode à l'autre (comme la combinaison haut + bas du bloc de gauche).
 * État : affiche l'état de la connexion et le mode.
-* Réglages : ouvre la boîte de dialogue des réglages (son, disposition du clavier, connexion automatique).
 
 Certificat du serveur
 La connexion est chiffrée (TLS). Si le serveur présente un certificat qui ne peut pas être vérifié (certificat auto-signé, ce qui est fréquent pour un serveur NVDA Remote personnel), le b.note ne se connecte pas et affiche l'empreinte du certificat.

@@ -1,7 +1,7 @@
 """
 bnote project
 Date : 2026-12-12
-Licence : Ce fichier est libre de droit. Vous pouvez le modifier et le redistribuer à votre guise.
+Licence : This file is free of rights. You can modify and redistribute it as you wish.
 
 NVDA Remote application.
 
@@ -63,6 +63,8 @@ class NvdaRemoteApp(BnoteApp):
         self._sound_player = SoundPlayer(lambda: Volume.get_volume("speech"))
         # True when the application is the current application.
         self._focused = False
+        # True when the next key is sent with the Insert key (NVDA key), see _toggle_insert.
+        self._insert_latched = False
         # True when the keys are sent to the controlled computer.
         self._remote_mode = False
         # Last braille of the controlled computer, (text, dots) or None.
@@ -72,6 +74,16 @@ class NvdaRemoteApp(BnoteApp):
         self._followers = 0
         self._menu = self.__create_menu()
         self.set_data_line()
+
+    @property
+    def _remote_mode(self):
+        return self.__remote_mode
+
+    @_remote_mode.setter
+    def _remote_mode(self, value):
+        self.__remote_mode = value
+        if not value:
+            self._insert_latched = False
 
     # --------------------
     # Settings.
@@ -104,7 +116,6 @@ class NvdaRemoteApp(BnoteApp):
             )
         )
         items.append(ui.UiMenuItem(name=_("&state"), action=self._exec_state))
-        items.append(ui.UiMenuItem(name=_("s&ettings"), action=self._exec_settings))
         return ui.UiMenuBar(name=_("nvda remote"), is_root=True, menu_item_list=items)
 
     def translate_ui(self):
@@ -546,42 +557,6 @@ class NvdaRemoteApp(BnoteApp):
             message=self._status_text(), action=self._exec_cancel_dialog
         )
 
-    def _exec_settings(self):
-        settings = self._settings()
-        layouts = remote_keys.LAYOUTS
-        layout = settings["layout"] if settings["layout"] in layouts else layouts[0]
-        self._current_dialog = ui.UiDialogBox(
-            name=_("nvda remote settings"),
-            item_list=[
-                ui.UiCheckBox(name=_("&sound"), value=("sound", settings["sound"])),
-                ui.UiListBox(
-                    name=_("keyboard &layout of the computer"),
-                    value=("layout", self._layout_names()),
-                    current_index=layouts.index(layout),
-                ),
-                ui.UiCheckBox(
-                    name=_("connect &automatically"),
-                    value=("auto_connect", settings["auto_connect"]),
-                ),
-                ui.UiButton(name=_("&ok"), action=self._exec_valid_settings),
-                ui.UiButton(name=_("&cancel"), action=self._exec_cancel_dialog),
-            ],
-            action_cancelable=self._exec_cancel_dialog,
-        )
-
-    @staticmethod
-    def _layout_names():
-        """Names of the keyboard layouts of the computer, in the order of remote_keys.LAYOUTS."""
-        return [_("french (azerty)"), _("english (qwerty)")]
-
-    def _exec_valid_settings(self):
-        values = self._current_dialog.get_values()
-        values["layout"] = remote_keys.LAYOUTS[
-            self._layout_names().index(values["layout"])
-        ]
-        self._settings().update(values)
-        Settings().save()
-
     # --------------------
     # Key event functions.
     def input_command(self, data, modifier, key_id) -> bool:
@@ -611,7 +586,23 @@ class NvdaRemoteApp(BnoteApp):
             done = self._braille_display.input_command(modifier, key_id)
         return done
 
+    def _toggle_insert(self):
+        """
+        The Insert key is the NVDA key, but the braille keyboard types one key at a time: Insert is "sticky".
+        A first press arms it and the next key is sent with Insert (Insert, then n gives Insert+n).
+        A second press, with no other key between, sends Insert alone.
+        """
+        if self._insert_latched:
+            self._insert_latched = False
+            self._send_keys(remote_keys.key_tap(remote_keys.VK_INSERT))
+        else:
+            self._insert_latched = True
+            speak(_("insert"))
+
     def _send_keys(self, events):
+        if self._insert_latched:
+            self._insert_latched = False
+            events = remote_keys.with_insert(events)
         for vk_code, extended, pressed in events:
             self._client.send_key(vk_code, extended, pressed)
 
@@ -673,6 +664,9 @@ class NvdaRemoteApp(BnoteApp):
         """
         log.info("modifier={} bramigraph={}".format(modifier, bramigraph))
         if self._remote_mode and not self.in_menu_or_in_dialog():
+            if bramigraph.name == "BRAMIGRAPH_INSERT" and not modifier & PC_MODIFIERS:
+                self._toggle_insert()
+                return True
             events = remote_keys.bramigraph_to_keys(
                 bramigraph.name, modifier & PC_MODIFIERS
             )
