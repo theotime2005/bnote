@@ -150,6 +150,8 @@ if LOG == 0:
     AGENDA_APP_LOG = logging.DEBUG
     # Skeleton app
     SKELETON_APP_LOG = logging.DEBUG
+    # NVDA remote app
+    NVDA_REMOTE_APP_LOG = logging.DEBUG
     # braille_learning app
     WRITE_WORD_APP_LOG = logging.DEBUG
     OPERATION_APP_LOG = logging.DEBUG
@@ -231,6 +233,8 @@ else:
     MATH_MODEL_LOG = logging.WARNING
     # skeleton app
     SKELETON_APP_LOG = logging.WARNING
+    # NVDA remote app
+    NVDA_REMOTE_APP_LOG = logging.WARNING
     # braille_learning app
     WRITE_WORD_APP_LOG = logging.WARNING
     OPERATION_APP_LOG = logging.WARNING

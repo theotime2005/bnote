@@ -45,6 +45,7 @@ class Settings(metaclass=SingletonMeta):
                 "app_wikipedia": "invisible",
                 "app_timer": "invisible",
                 "app_translator": "invisible",
+                "app_nvda_remote": "invisible",
                 "app_write_word": "invisible",
                 "app_operation": "invisible",
                 "app_mines": "invisible",
@@ -131,6 +132,21 @@ class Settings(metaclass=SingletonMeta):
             "update": {"auto_check": False},
             "eole": {"user_name": "", "token": ""},
             "translator": {"base_language": "French", "translate_language": "English"},
+            "nvda_remote": {
+                # Address of the relay server: "host" or "host:port" (default port 6837).
+                "server": "",
+                # Key of the channel, shared with the NVDA to control.
+                "key": "",
+                # Receive the speech, the tones and the sounds of the controlled computer.
+                "sound": True,
+                # Receive the braille of the controlled computer.
+                "braille": True,
+                # Keyboard layout of the controlled computer: "fr" (azerty) or "us" (qwerty).
+                "layout": "fr",
+                "auto_connect": True,
+                # Fingerprint of the certificate of the server, accepted by the user.
+                "trusted_fingerprint": "",
+            },
             "stm32": {
                 "name": "",
                 "len": 0,
@@ -157,6 +173,7 @@ class Settings(metaclass=SingletonMeta):
                 "app_mp3": ("invisible", "main_apps_menu", "more_apps_menu"),
                 "app_timer": ("invisible", "main_apps_menu", "more_apps_menu"),
                 "app_translator": ("invisible", "main_apps_menu", "more_apps_menu"),
+                "app_nvda_remote": ("invisible", "main_apps_menu", "more_apps_menu"),
                 "app_wikipedia": ("invisible", "main_apps_menu", "more_apps_menu"),
                 "app_write_word": ("invisible", "main_apps_menu", "more_apps_menu"),
                 "app_operation": ("invisible", "main_apps_menu", "more_apps_menu"),
@@ -256,6 +273,15 @@ class Settings(metaclass=SingletonMeta):
             },
             "update": {"auto_check": (True, False)},
             "eole": {"user_name": "", "token": ""},
+            "nvda_remote": {
+                "server": re.compile(".*"),
+                "key": re.compile(".*"),
+                "sound": (True, False),
+                "braille": (True, False),
+                "layout": ("fr", "us"),
+                "auto_connect": (True, False),
+                "trusted_fingerprint": re.compile(".*"),
+            },
             "stm32": {
                 "name": "",
                 "len": range(0, 81),
