@@ -124,6 +124,14 @@ class BnoteApp:
         """
         pass
 
+    def captures_global_shortcuts(self) -> bool:
+        """
+        True if the application wants all the braille keys, even those that are global shortcuts of the bnote
+        (Windows + letter to open an application, Control + or - for the volume).
+        To overload by each apps if necessary.
+        """
+        return False
+
     def on_enter(self):
         """
         Call when the application becomes the current application (after refresh_app).

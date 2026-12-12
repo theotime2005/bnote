@@ -43,6 +43,7 @@ PC_MODIFIERS = (
     Keyboard.BrailleModifier.BRAILLE_FLAG_SHIFT
     | Keyboard.BrailleModifier.BRAILLE_FLAG_CTRL
     | Keyboard.BrailleModifier.BRAILLE_FLAG_ALT
+    | Keyboard.BrailleModifier.BRAILLE_FLAG_WIN
 )
 
 
@@ -124,6 +125,13 @@ class NvdaRemoteApp(BnoteApp):
 
     def refresh_document(self):
         self.set_data_line()
+
+    def captures_global_shortcuts(self):
+        """
+        In remote mode the shortcuts Windows + letter or Control + or - are keys for the computer.
+        To open an application of the bnote, use the applications key or go back to the local mode.
+        """
+        return self._remote_mode and not self.in_menu_or_in_dialog()
 
     def on_enter(self):
         """
@@ -268,7 +276,7 @@ class NvdaRemoteApp(BnoteApp):
             if sound_enabled:
                 self._sound_player.play_wave_file(data["file_name"])
         elif event == "display":
-            if self._remote_mode and self._settings()["braille"]:
+            if self._remote_mode:
                 self._set_remote_braille(data["cells"])
         elif event == "error":
             self._on_error(data["reason"])
@@ -349,9 +357,6 @@ class NvdaRemoteApp(BnoteApp):
                 ui.UiEditBox(name=_("ser&ver"), value=("server", settings["server"])),
                 ui.UiEditBox(name=_("&key"), value=("key", settings["key"])),
                 ui.UiCheckBox(name=_("&sound"), value=("sound", settings["sound"])),
-                ui.UiCheckBox(
-                    name=_("&braille"), value=("braille", settings["braille"])
-                ),
                 ui.UiListBox(
                     name=_("keyboard &layout of the computer"),
                     value=("layout", self._layout_names()),
@@ -440,8 +445,6 @@ class NvdaRemoteApp(BnoteApp):
         if key_id in (Keyboard.KeyId.KEY_MENU, Keyboard.KeyId.KEY_APPLICATIONS):
             return False
         if key_id in (Keyboard.KeyId.KEY_FORWARD, Keyboard.KeyId.KEY_BACKWARD):
-            if not self._settings()["braille"]:
-                return False
             script = (
                 "braille_scrollForward"
                 if key_id == Keyboard.KeyId.KEY_FORWARD
@@ -511,11 +514,7 @@ class NvdaRemoteApp(BnoteApp):
         :return: True if command treated, otherwise False
         """
         log.info(f"{modifier=} {position=} {key_type=}")
-        if (
-            self._remote_mode
-            and self._settings()["braille"]
-            and not self.in_menu_or_in_dialog()
-        ):
+        if self._remote_mode and not self.in_menu_or_in_dialog():
             if key_type == Keyboard.InteractiveKeyType.CLIC:
                 # Cursor routing: "routingIndex" is the name used by the oldest NVDA versions.
                 self._client.send_braille_script(
@@ -550,11 +549,7 @@ class NvdaRemoteApp(BnoteApp):
         otherwise the state of the connection.
         :return: None (self._braille_display.set_data_line is done)
         """
-        if (
-            self._remote_mode
-            and self._remote_braille is not None
-            and self._settings()["braille"]
-        ):
+        if self._remote_mode and self._remote_braille is not None:
             dots = self._remote_braille
             self._braille_display.set_data_line(dots, dots, "⠀" * len(dots), 0)
             return

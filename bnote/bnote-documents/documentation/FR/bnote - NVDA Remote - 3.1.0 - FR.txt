@@ -50,7 +50,6 @@ Réglages de l'application
 * Serveur : l'adresse du serveur relais, par exemple "exemple.org" ou "exemple.org:6837". Si vous n'indiquez pas de port, le port 6837 est utilisé. Une adresse commençant par "nvdaremote://" est acceptée.
 * Clé : la clé du canal, identique à celle de l'ordinateur.
 * Son : si ce réglage est activé, le b.note diffuse la parole, les bips et les sons de NVDA reçus de l'ordinateur. S'il est désactivé, le b.note reste silencieux pendant le contrôle à distance.
-* Braille : si ce réglage est activé, l'afficheur braille du b.note présente le braille de NVDA et les touches de défilement et de routage agissent sur l'ordinateur.
 * Disposition du clavier de l'ordinateur : "français (azerty)" ou "anglais (qwerty)". Elle doit être la même que celle de Windows sur l'ordinateur (voir "Le clavier braille").
 * Se connecter automatiquement : si ce réglage est activé, le b.note se connecte au serveur dès que vous ouvrez l'application.
 Le serveur et la clé sont obligatoires.
@@ -84,7 +83,7 @@ Les 4 touches du pavé de droite correspondent aux flèches du clavier de Window
 * droite : flèche droite.
 Elles se combinent avec les modificateurs du b.note : par exemple, avec majuscule, les flèches sélectionnent du texte, et avec contrôle, elles déplacent d'un mot à l'autre.
 Les combinaisons du pavé de droite "début de document" et "fin de document" envoient contrôle + début et contrôle + fin.
-Les touches avant et arrière (bloc de gauche) font défiler l'afficheur braille de NVDA, si le réglage "braille" est activé.
+Les touches avant et arrière (bloc de gauche) font défiler l'afficheur braille de NVDA.
 
 Le clavier braille
 Le clavier braille écrit directement sur l'ordinateur : chaque caractère tapé est envoyé à NVDA sous forme de la touche correspondante. Les combinaisons avec contrôle ou alt fonctionnent comme sur un clavier, par exemple contrôle + c pour copier ou alt + f4 pour fermer une fenêtre.
@@ -95,14 +94,15 @@ Les bramigraphes
 Les bramigraphes qui correspondent à une touche du clavier sont envoyés : entrée, espace, retour arrière, tabulation, majuscule + tabulation, échappement, début, fin, page précédente, page suivante, insertion, suppression, flèches, touches F1 à F12, pavé numérique, touche applications, impression d'écran, pause.
 Le bramigraphe menu (alt) est envoyé comme la touche alt.
 Les bramigraphes qui ne sont pas des touches (verrouillage des majuscules, verrouillage numérique...) ne sont pas envoyés.
-Pour changer d'application avec les raccourcis Windows + lettre du b.note, ou revenir au menu des applications, utilisez les touches habituelles : ces raccourcis restent actifs pendant le contrôle à distance.
+La touche Windows et les raccourcis qui l'utilisent (par exemple Windows + d pour afficher le bureau, ou Windows + e) sont envoyés à l'ordinateur, de même que contrôle + et contrôle - (zoom). Les raccourcis Windows + lettre du b.note, qui ouvrent ses applications, sont donc désactivés pendant le contrôle à distance.
+Pour ouvrir une autre application du b.note, appuyez sur la touche applications, ou revenez d'abord au mode local : les raccourcis Windows + lettre du b.note fonctionnent alors normalement.
 
 L'afficheur braille
-Si le réglage "braille" est activé, l'afficheur du b.note présente le braille de NVDA :
+En mode contrôle à distance, l'afficheur du b.note présente toujours le braille de NVDA :
 * le b.note indique à NVDA la taille de son afficheur,
 * les touches avant et arrière font défiler le braille de NVDA,
 * les boutons de routage du curseur déplacent le curseur sur l'ordinateur.
-Si le réglage est désactivé, ou en mode local, l'afficheur présente l'état de la connexion.
+En mode local, l'afficheur présente l'état de la connexion.
 
 Le son
 Le protocole NVDA Remote n'envoie pas de flux audio : l'ordinateur envoie à NVDA du texte à dire, des bips (fréquence et durée) et le nom des fichiers de sons de NVDA.

@@ -1034,8 +1034,16 @@ class Internal:
         :return: True if command treated, otherwise False
         """
         done = False
+        # An application can ask all the keys (remote control of a computer).
+        captured = bool(
+            self._current_app and self._current_app.captures_global_shortcuts()
+        )
         # Globals shortcuts works only outside bluetooth app.
-        if self._current_app and not isinstance(self._current_app, BluetoothApp):
+        if (
+            self._current_app
+            and not captured
+            and not isinstance(self._current_app, BluetoothApp)
+        ):
             (braille_type, braille_modifier, braille_value) = (
                 BnoteApp.keyboard.decode_braille(BnoteApp.lou, data)
             )
@@ -1060,7 +1068,8 @@ class Internal:
             BnoteApp.keyboard.decode_braille(BnoteApp.lou, data)
         )
         if (
-            braille_modifier == Keyboard.BrailleModifier.BRAILLE_FLAG_CTRL
+            not captured
+            and braille_modifier == Keyboard.BrailleModifier.BRAILLE_FLAG_CTRL
             and braille_type == Keyboard.BrailleType.CHARACTER
         ):
             if str(braille_value) == "-":
