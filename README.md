@@ -20,6 +20,10 @@ The version is defined in pyproject.toml
   
 The root directory contains a __main__.py file and a __main_debug__.py file. The first one is the one that is launched by the service, and the second one is the one that should be launched in PyCharm. It allows stopping the bnote.service service when starting the application in PyCharm.
 
+- How to install the dependencies when bnote is started from the sources?
+
+The dependencies are declared in pyproject.toml. After a `git pull` or a change of branch, run `./install_dependencies.sh` in the project folder: it installs or updates all of them in `venv` (packages of `whl/` and `~/whl` first, then the Internet). Use `./install_dependencies.sh --offline` without Internet access, and `VENV=path/to/venv ./install_dependencies.sh` if the environment is elsewhere.
+
 - Which language should be used for writing?
   
 Throughout the project, the language used is English, so comments, labels, and variables must be in English. If the explanation we want to give is complicated to translate, we can exceptionally use native language.
