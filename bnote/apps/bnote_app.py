@@ -60,6 +60,7 @@ class FunctionId(Enum):
     FUNCTION_END_PASTE = object()
     FUNCTION_ON_ASK_REPLACE = object()
     FUNCTION_END_EOLE_DOWNLOAD = object()
+    FUNCTION_END_KDD_DOWNLOAD = object()
     FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG = object()
     END_RESTORE_FROM_TRASH = object()
     RESTART_PLEASE = object()
@@ -183,8 +184,9 @@ class BnoteApp:
     def in_menu_or_in_dialog(self):
         return self._in_menu or self._current_dialog is not None
 
-    def input_function(self, *args, **kwargs):
+    def input_function(self, *args, **kwargs) -> bool:
         log.info("function to treat args={} kwargs={}".format(args, kwargs))
+        done = False
         if len(args):
             function_id = args[0]
             if function_id == FunctionId.FUNCTION_CLOSE_DIALOG_BOX:
@@ -192,11 +194,14 @@ class BnoteApp:
                 self._current_dialog = None
                 # Force refresh.
                 self._braille_display.new_data_available_event.set()
-                return True
+                done = True
             elif function_id == FunctionId.ASK_TO_REFRESH_MESSAGE_DIALOG:
-                return self._update_in_progress(kwargs["msg"])
+                self._update_in_progress(kwargs["msg"])
+                done = True
             elif function_id == FunctionId.UNABLE_TO_UPDATE:
-                return self._unable_to_update_info_dialog()
+                self._unable_to_update_info_dialog()
+                done = True
+        return done
 
     def _input_braille(self, braille, data):
         done = False

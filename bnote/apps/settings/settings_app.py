@@ -3796,6 +3796,18 @@ class SettingsApp(BnoteApp):
             )
             return
 
+        # Check date validity (cf https://www.blaess.fr/christophe/2038/)
+        if year not in range(2025, 2038):
+            kwargs.update({"section": "stm32", "key": "date"})
+            self._current_dialog = ui.UiInfoDialogBox(
+                message=_("value not valid. It must be between {} and {}.").format(
+                    2025, 2037
+                ),
+                action=self.__dialog_set_date,
+                action_param=kwargs,
+            )
+            return
+
         # Try to set the now datetime with the new value.
         try:
             log.info(f"{day}:{month}:{year}")
@@ -4484,7 +4496,8 @@ class SettingsApp(BnoteApp):
         if not done:
             log.info(f"do something with {modifier=} {character=} {data=}")
             if modifier == 0:
-                done = self.__quick_search.do_quick_search(character)
+                self.__quick_search.do_quick_search(character)
+                done = True
         return done
 
     def input_bramigraph(self, modifier, bramigraph) -> bool:
@@ -4511,7 +4524,10 @@ class SettingsApp(BnoteApp):
                     Keyboard.BrailleFunction.BRAMIGRAPH_SHIFT_TAB,
                 ): self._caret_previous_part,
                 (0, Keyboard.BrailleFunction.BRAMIGRAPH_TAB): self._caret_next_part,
-                # (0, Keyboard.BrailleFunction.BRAMIGRAPH_F3): self.__quick_search.do_quick_search_again,
+                (
+                    0,
+                    Keyboard.BrailleFunction.BRAMIGRAPH_F3,
+                ): self.__quick_search.do_quick_search_again,
                 # (0, Keyboard.BrailleFunction.BRAMIGRAPH_ESCAPE): self.__quick_search.clear,
                 (
                     0,
@@ -4715,13 +4731,13 @@ class SettingsApp(BnoteApp):
         for index, line in enumerate(self.__document_area):
             if (
                 line["data_line_text"].lower().find(text_to_find) != -1
-                and index >= self.__document_area_current_line_index
+                and index > self.__document_area_current_line_index
             ):
                 self.__document_area_current_line_index = index
                 self.__refresh_braille_display()
                 return True
 
-        # Search from 0 to self.__focused_file_index in the list
+        # Search from 0 to self._line_index in the list
         for index, line in enumerate(self.__document_area):
             if (
                 line["data_line_text"].lower().find(text_to_find) != -1

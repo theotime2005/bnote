@@ -302,7 +302,7 @@ class OperationApp(BnoteApp):
 
     def message(self, message_type):
         AudioPlayer().file_play(
-            BRAILLE_LEARNING_APP_FOLDER + "{}.wav".format(message_type), 0
+            self.get_apps_folder() + "braille_learning/{}.wav".format(message_type), 0
         )
 
     # --------------------

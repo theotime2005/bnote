@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bnote"
-version = "3.1.2006"
+version = "3.1.3000"
 description = "bnote application"
 authors = [{name = "Eurobraille team"}]
 requires-python = ">=3.11, <3.12"
@@ -33,7 +33,8 @@ dependencies= [
     "build ==1.2.1",
     "translate ==3.6.1",
     "pytz==2024.2",
-    "ntplib==0.4.0"
+    "ntplib==0.4.0",
+    "suds-community==1.2.0",
     ]
 
 [tool.setuptools.package-dir]

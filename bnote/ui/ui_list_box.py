@@ -75,6 +75,16 @@ class UiListBox(UiObject):
         text_objects, braille_objects, braille_blinking, id_array_objects = (
             super().get_presentation()
         )
+
+        # When object is hidden, return None.
+        if (text_objects, braille_objects, braille_blinking, id_array_objects) == (
+            None,
+            None,
+            None,
+            None,
+        ):
+            return None, None, None, None
+
         if self._current_index == -1:
             value = _("empty list")
         else:

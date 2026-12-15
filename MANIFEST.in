@@ -4,3 +4,4 @@ include bnote/apps/braille_learning/*.ww
 include bnote/apps/braille_learning/*.ope
 include bnote/apps/braille_learning/*.wav
 include bnote/apps/timer/*.mp3
+include bnote/apps/kdd/kdd-api-binding-patched.wsdl

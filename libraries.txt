@@ -1,6 +1,11 @@
 # Patch liblouis.
 sudo mv -f /home/pi/whl/ar-ar-comp8.utb.zip /usr/share/liblouis/tables/ar-ar-comp8.utb
 sudo mv -f /home/pi/whl/hr-comp8.utb.zip /usr/share/liblouis/tables/hr-comp8.utb
+sudo mv -f /home/pi/whl/de-de-comp8.ctb.zip /usr/share/liblouis/tables/de-de-comp8.ctb
+sudo mv -f /home/pi/whl/de-chardefs6.cti.zip /usr/share/liblouis/tables/de-chardefs6.cti
+sudo mv -f /home/pi/whl/de-comp6.utb.zip /usr/share/liblouis/tables/de-comp6.utb
+sudo mv -f /home/pi/whl/de-g0.utb.zip /usr/share/liblouis/tables/de-g0.utb
+sudo mv -f /home/pi/whl/de-g2.ctb.zip /usr/share/liblouis/tables/de-g2.ctb
 
 # Installation pdftotext
 sudo apt-get install poppler-utils -y -q

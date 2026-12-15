@@ -10,9 +10,11 @@ from pathlib import Path
 
 import requests
 
+from bnote.apps.bnote_app import BnoteApp
 from bnote.apps.fman.file_manager import BNOTE_FOLDER
 from bnote.apps.eole.eole_api import EoleApi
 import bnote.ui as ui
+from bnote.ui.ui_container import UiContainer
 
 # Nombre de publications qui vont être récupérées pour construire la ui.UiListBox avec les résultats.
 # Ne pas mettre une valeur trop élevée (car on ne récupère que 3 publications par requête)
@@ -32,7 +34,15 @@ class EoleSearchDialogBox(ui.UiDialogBox):
         exec_cancel_eole_dialog,
     ):
         self.__is_eole_simplified_search = is_eole_simplified_search
+        self.__braille_book_only = True
         self._exec_display_error_dialog = exec_display_error_dialog
+        self._braille_vocal_format_value = OrderedDict(
+            [
+                (_("braille"), "true"),
+                (_("vocal"), "false"),
+            ]
+        )
+
         self._support_value = OrderedDict(
             [
                 (_("Human voice and Full daisy (braille + synthesis voice)"), ""),
@@ -63,6 +73,13 @@ class EoleSearchDialogBox(ui.UiDialogBox):
         if self.__is_eole_simplified_search:
             item_list = [
                 ui.UiListBox(
+                    name=_("format"),
+                    value=(
+                        "braille_num",
+                        list(self._braille_vocal_format_value.keys()),
+                    ),
+                ),
+                ui.UiListBox(
                     name=_("support"),
                     value=("support", list(self._support_value.keys())),
                 ),
@@ -82,9 +99,15 @@ class EoleSearchDialogBox(ui.UiDialogBox):
                 ),
                 ui.UiButton(name=_("&close"), action=exec_cancel_eole_dialog),
             ]
-            pass
         else:
             item_list = [
+                ui.UiListBox(
+                    name=_("format"),
+                    value=(
+                        "braille_num",
+                        list(self._braille_vocal_format_value.keys()),
+                    ),
+                ),
                 ui.UiListBox(
                     name=_("support"),
                     value=("support", list(self._support_value.keys())),
@@ -144,7 +167,18 @@ class EoleSearchDialogBox(ui.UiDialogBox):
         return genre
 
     def _exec_search(self):
-        search, genre, author, title, age_range, support, editor, description = (
+        (
+            search,
+            genre,
+            author,
+            title,
+            age_range,
+            braille_num,
+            support,
+            editor,
+            description,
+        ) = (
+            None,
             None,
             None,
             None,
@@ -167,6 +201,8 @@ class EoleSearchDialogBox(ui.UiDialogBox):
             title = values["title"]
         if "age" in values:
             age_range = self._age[values["age"]]
+        if "braille_num" in values:
+            braille_num = self._braille_vocal_format_value[values["braille_num"]]
         if "support" in values:
             support = self._support_value[values["support"]]
         if "editor" in values:
@@ -175,9 +211,10 @@ class EoleSearchDialogBox(ui.UiDialogBox):
             description = values["summary"]
 
         error_message = None
-        result = dict
+        result = dict()
         try:
             result = EoleApi().search(
+                braillenum=braille_num,
                 search=search,
                 support=support,
                 genre=genre,
@@ -227,6 +264,10 @@ class EoleSearchDialogBox(ui.UiDialogBox):
                 number_of_items = len(result["publications"])
                 # print(f"{number_of_items=}")
                 if number_of_items <= MAX_PUBLICATION_COUNT:
+                    # Append result count
+                    message = _("{} results found...").format(number_of_items)
+                    self._result[message] = ""
+
                     for i in range(number_of_items):
                         title = str(result["publications"][i]["metadata"]["title"])
                         author = str(result["publications"][i]["metadata"]["author"])
@@ -251,7 +292,7 @@ class EoleSearchDialogBox(ui.UiDialogBox):
         return None
 
     def get_download_info(self):
-        url_name, file_name = (None, None)
+        url_name, file_name, publication = (None, None, None)
         values = self.get_values()
         current_data = dict()
         if "result" in values and values["result"] in self._result:
@@ -271,9 +312,75 @@ class EoleSearchDialogBox(ui.UiDialogBox):
                     ):
                         url_name = link["href"]
                         file_name = Path(current_data["metadata"]["archive"])
+                        break
+                elif "type" in link and link["type"] == "application/x-brf":
+                    publication = current_data
+                    break
 
-        return url_name, file_name
+        return url_name, file_name, publication
+
+    def get_presentation(self):
+        values = self.get_values()
+        if "braille_num" in values:
+            braille_num = self._braille_vocal_format_value[values["braille_num"]]
+            if braille_num == "true":
+                self.ui_objects[1].hide()
+            else:
+                self.ui_objects[1].unhide()
+
+        return super().get_presentation()
 
 
-# FIXME : cette exception se produit quand Eole est inaccessible. C'est la même exception que quand l'accès Internet bloquée sur box Orange)
-# e=ConnectTimeout(MaxRetryError("HTTPSConnectionPool(host='eole.avh.asso.fr', port=443): Max retries exceeded with url: /api/v1/search?author=freud (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x6cc96088>, 'Connection to eole.avh.asso.fr timed out. (connect timeout=0.5)'))"))
+class EoleSelectLanguageAndBrailleTypeDialogBox(ui.UiDialogBox):
+    def __init__(self, publication, exec_download, exec_cancel_eole_dialog):
+        self.publication = publication
+        self._exec_download = exec_download
+        self._exec_cancel_eole_dialog = exec_cancel_eole_dialog
+
+        self._language_braille_value = OrderedDict()
+        links = self.publication["links"]
+        for link in links:
+            if "type" in link and link["type"] == "application/x-brf":
+                if (
+                    "metadata" in self.publication
+                    and "title" in self.publication["metadata"]
+                ):
+                    self._language_braille_value[
+                        "-".join(
+                            (
+                                "grade",
+                                link["properties"]["brailleGrade"],
+                                link["properties"]["brailleNotation"],
+                            )
+                        )
+                    ] = link["href"]
+
+        item_list = [
+            ui.UiListBox(
+                name=_("language and braille type"),
+                value=("language_braille", list(self._language_braille_value.keys())),
+            ),
+            ui.UiButton(name=_("&download"), action=exec_download, is_auto_close=False),
+            ui.UiButton(name=_("&cancel"), action=exec_cancel_eole_dialog),
+        ]
+
+        kwargs = {
+            "name": _("Eole"),
+            "item_list": item_list,
+            "action_cancelable": exec_cancel_eole_dialog,
+        }
+        super().__init__(**kwargs)
+
+    def get_download_info(self):
+        url_name, file_name = (None, None)
+        values = self.get_values()
+        if "language_braille" in values:
+            url_name = self._language_braille_value[values["language_braille"]]
+            file_name = Path(
+                "-".join(
+                    (self.publication["metadata"]["title"], values["language_braille"])
+                )
+                + ".brf"
+            )
+
+        return url_name, file_name, None

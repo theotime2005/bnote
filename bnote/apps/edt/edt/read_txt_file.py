@@ -37,6 +37,11 @@ class ReadTxtFile:
 
                     line = line.replace("\r", "")
                     line = line.replace("\n", "")
+
+                    # Patch rapide pour corriger un crash quand on ouvre la doc française en grade1 allemand.
+                    line = line.replace("•", " ")
+                    line = line.replace("◦", " ")
+
                     write_lines(line)
                     # print("Line {}: {}".format(cnt, line.strip()))
                     line = fp.readline()

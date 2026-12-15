@@ -34,7 +34,16 @@ class Lou:
             b"fr-bfu-comp8.utb",
             b"fr-bfu-comp6.utb",
         ),
+        "de_DE": (
+            b"de-g1.ctb",
+            b"de-g2.ctb",
+            b"de-de-comp8.ctb",
+            b"de-comp6.utb",
+        ),
         "el_GR": (b"el.ctb", None, b"el.ctb", b"el.ctb"),
+        # La table braille 8 points n'existe pas pour le Slovaque
+        # => Utilisation de la table Tchèque (cs-comp8.utb) à la demande du distributeur.
+        "sk_SK": (b"sk-g1.ctb", None, b"cs-comp8.utb", b"sk-g1.ctb"),
         "en_GB": (
             b"en-gb-g1.utb",
             b"en-GB-g2.ctb",

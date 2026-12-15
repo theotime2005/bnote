@@ -14,7 +14,16 @@ from bnote.apps.ai_assistant.ai_assistant_app import AiAssistantApp
 from bnote.apps.edt.editor_app import EditorApp
 from bnote.apps.eole.eole_api import EoleApi
 from bnote.apps.eole.eole_crypto import EoleCrypto
-from bnote.apps.eole.eole_search_dialog_box import EoleSearchDialogBox
+from bnote.apps.eole.eole_search_dialog_box import (
+    EoleSearchDialogBox,
+    EoleSelectLanguageAndBrailleTypeDialogBox,
+)
+from bnote.apps.kdd.kdd_api import KddApi
+from bnote.apps.kdd.kdd_crypto import KddCrypto
+from bnote.apps.kdd.kdd_search_dialog_box import (
+    KddBookSearchDialogBox,
+    KddMagazineSearchDialogBox,
+)
 from bnote.apps.media.mp3_app import Mp3App
 from bnote.apps.music.music_app import MusicApp
 from bnote.apps.daisy.daisy_app import DaisyApp
@@ -92,6 +101,10 @@ class FileManagerApp(BnoteApp):
         self.__eole_search__current_dialog = None
         # Open a simplified search dialog if True (or an advanced search dialog if False)
         self.__is_eole_simplified_search = True
+        # Keep in mind the search kdd dialog box while displaying a message (summary or download in progress)
+        self.__kdd_search__current_dialog = None
+        # Open a simplified search dialog if True (or an advanced search dialog if False)
+        self.__is_kdd_simplified_search = True
 
         if report_a_crash:
             # If a crash append, alert user with a dialogbox.
@@ -154,6 +167,25 @@ class FileManagerApp(BnoteApp):
                 ),
                 ui.UiMenuItem(
                     name=_("&advanced search"), action=self._exec_eole_advanced_search
+                ),
+            ],
+        )
+
+    def __create_file_manager_kdd_menu(self):
+        return ui.UiMenuBar(
+            name=_("&kdd library"),
+            menu_item_list=[
+                ui.UiMenuItem(
+                    name=_("book &simplified search"),
+                    action=self._exec_kdd_book_simplified_search,
+                ),
+                ui.UiMenuItem(
+                    name=_("book &advanced search"),
+                    action=self._exec_kdd_book_advanced_search,
+                ),
+                ui.UiMenuItem(
+                    name=_("&magazine"),
+                    action=self._exec_kdd_magazine_search,
                 ),
             ],
         )
@@ -531,6 +563,7 @@ class FileManagerApp(BnoteApp):
                 self.__create_file_manager_file_menu(),
                 self.__create_file_manager_edit_menu(),
                 self.__create_file_manager_eole_menu(),
+                self.__create_file_manager_kdd_menu(),
                 self.__create_file_manager_goto_menu(),
                 self.__create_file_manager_tools_menu(),
                 ui.UiMenuItem(name=_("&applications"), action=self._exec_application),
@@ -544,6 +577,7 @@ class FileManagerApp(BnoteApp):
                 self.__create_file_manager_with_usb_flash_drive_plugged_file_menu(),
                 self.__create_file_manager_edit_menu(),
                 self.__create_file_manager_eole_menu(),
+                self.__create_file_manager_kdd_menu(),
                 self.__create_file_manager_goto_menu(),
                 self.__create_file_manager_tools_menu(),
                 ui.UiMenuItem(name=_("&applications"), action=self._exec_application),
@@ -1382,10 +1416,12 @@ class FileManagerApp(BnoteApp):
         self._exec_eole_search(ignore_token_validity=True)
 
     def _exec_want_to_download(self):
-        url_name, filename = None, None
+        url_name, filename, publication = None, None, None
         # First get the url and filename that user have selected.
-        if isinstance(self._current_dialog, EoleSearchDialogBox):
-            url_name, filename = self._current_dialog.get_download_info()
+        if isinstance(self._current_dialog, EoleSearchDialogBox) or isinstance(
+            self._current_dialog, EoleSelectLanguageAndBrailleTypeDialogBox
+        ):
+            url_name, filename, publication = self._current_dialog.get_download_info()
         # print(f"{url_name=}")
         # print(f"{filename=}")
         if url_name and filename:
@@ -1396,6 +1432,24 @@ class FileManagerApp(BnoteApp):
                     "no_test_existing": False,
                 }
             )
+        elif publication is not None:
+            self.__exec_select_language_and_braille_type(publication)
+
+    def __exec_select_language_and_braille_type(self, publication):
+        if publication is not None:
+            if isinstance(self._current_dialog, EoleSearchDialogBox):
+                self.__eole_search__current_dialog = self._current_dialog
+            self._current_dialog = EoleSelectLanguageAndBrailleTypeDialogBox(
+                publication,
+                self._exec_want_to_download,
+                self._exec_cancel_dialog,
+            )
+
+            # Ask a refresh when self._current_dialog is changed.
+            self._put_in_function_queue(
+                FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
+            )
+            return
 
     def __exec_eole_do_prepare_download(self, **kwargs):
         test_existing = True
@@ -1413,7 +1467,8 @@ class FileManagerApp(BnoteApp):
 
             if test_existing and filename.exists():
                 ui_filename = ui.UiFileManagerLine.friendly_file_name(filename)
-                self.__eole_search__current_dialog = self._current_dialog
+                if isinstance(self._current_dialog, EoleSearchDialogBox):
+                    self.__eole_search__current_dialog = self._current_dialog
                 self._current_dialog = ui.UiMessageDialogBox(
                     name=_("question"),
                     message=_("{} already exists. do you want to replace it?").format(
@@ -1442,7 +1497,8 @@ class FileManagerApp(BnoteApp):
                 )
                 return
 
-            self.__eole_search__current_dialog = self._current_dialog
+            if isinstance(self._current_dialog, EoleSearchDialogBox):
+                self.__eole_search__current_dialog = self._current_dialog
             self._current_dialog = ui.UiInfoDialogBox(
                 message=_("download in progress...")
             )
@@ -1487,12 +1543,27 @@ class FileManagerApp(BnoteApp):
     def __end_eole_download_dlg(self, *args, **kwargs) -> bool:
         if "success" in kwargs and "filename" in kwargs and "error_message" in kwargs:
             if kwargs["success"]:
-                # Close the dialog box
-                self._current_dialog = None
-                self.__eole_search__current_dialog = None
+                # Version 1
+                # # Close the dialog box
+                # self._current_dialog = None
+                # self.__eole_search__current_dialog = None
+                # # Refresh the current folder and focus on the downloaded filename
+                # self.__init_new_current_folder_and_build_braille_line(
+                #     self.__current_folder, focused_file=kwargs["filename"]
+                # )
+                # Version 2 : Refresh the focused file with the downloaded file BUT stay in the dialog box.
                 # Refresh the current folder and focus on the downloaded filename
                 self.__init_new_current_folder_and_build_braille_line(
                     self.__current_folder, focused_file=kwargs["filename"]
+                )
+                filename = ui.UiFileManagerTools.friendly_file_name(kwargs["filename"])
+                self._current_dialog = ui.UiInfoDialogBox(
+                    message=_("{} file downloaded successfully.").format(filename),
+                    action=self._exec_eole_return_back_to_search_dialog,
+                )
+                # Ask a refresh when self._current_dialog is changed.
+                self._put_in_function_queue(
+                    FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
                 )
             else:
                 error_message = _("error can't download the file. error is {}.").format(
@@ -1513,31 +1584,320 @@ class FileManagerApp(BnoteApp):
                 )
         return True
 
-    def __refresh_dialog_in_dialog(self, *args, **kwargs) -> bool:
+    def _exec_eole_return_back_to_search_dialog(self):
+        self._current_dialog = self.__eole_search__current_dialog
+        if isinstance(self._current_dialog, EoleSearchDialogBox):
+            self._current_dialog.set_focus(self._current_dialog._result_listbox)
         self.refresh_app()
         return True
 
-    def _exec_summary_dialog(self):
-        if isinstance(self._current_dialog, EoleSearchDialogBox):
-            summary = self._current_dialog.get_summary()
-            if summary is not None:
-                # The summary is displayed only if there is a valid result.
-                self.__eole_search__current_dialog = self._current_dialog
-                self._current_dialog = ui.UiMessageDialogBox(
-                    name=_("summary"),
-                    buttons=[
-                        ui.UiButton(
-                            name=_("&ok"),
-                            action=self._exec_end_of_eole_information_dialog,
-                        )
-                    ],
-                    message=summary,
-                    action_cancelable=self._exec_end_of_eole_information_dialog,
+    def _exec_kdd_book_simplified_search(self):
+        self.__is_kdd_simplified_search = True
+        self._exec_kdd_search()
+
+    def _exec_kdd_book_advanced_search(self):
+        self.__is_kdd_simplified_search = False
+        self._exec_kdd_search()
+
+    def _exec_kdd_magazine_search(self):
+        self._exec_kdd_search(magazine=True)
+
+    def _exec_kdd_search(self, ignore_credentials_validity=False, magazine=False):
+        has_valid_credentials = False
+        if (
+            Settings().data["kdd"]["user_name"] != ""
+            and Settings().data["kdd"]["password"] != ""
+        ):
+            if (
+                KddCrypto(Settings().data["kdd"]["user_name"]).decrypt(
+                    Settings().data["kdd"]["password"]
+                )
+                != ""
+            ):
+                kdd_padding_bytes = KddCrypto(
+                    Settings().data["kdd"]["user_name"]
+                ).decrypt(
+                    KddCrypto(Settings().data["kdd"]["user_name"]).get_padding_bytes(
+                        *KddApi().get_padding_bytes()
+                    )
+                )
+
+                has_valid_credentials, error = KddApi().check_credentials(
+                    kdd_padding_bytes,
+                    Settings().data["kdd"]["user_name"],
+                    KddCrypto(Settings().data["kdd"]["user_name"]).decrypt(
+                        Settings().data["kdd"]["password"]
+                    ),
+                )
+
+        if has_valid_credentials or ignore_credentials_validity:
+            if magazine:
+                self._current_dialog = KddMagazineSearchDialogBox(
+                    self._exec_kdd_annotate_dialog,
+                    self._kdd_exec_want_to_download,
+                    self._exec_display_error_dialog,
+                    self._exec_cancel_dialog,
+                )
+            else:
+                self._current_dialog = KddBookSearchDialogBox(
+                    self.__is_kdd_simplified_search,
+                    self._exec_kdd_annotate_dialog,
+                    self._kdd_exec_want_to_download,
+                    self._exec_display_error_dialog,
+                    self._exec_cancel_dialog,
+                )
+        else:
+            # Else ask user login / password (it will grab and save the access_token)
+            self._exec_kdd_login_dialog()
+
+    def _exec_kdd_login_dialog(self):
+        self._current_dialog = ui.UiDialogBox(
+            name=_("kdd"),
+            action_cancelable=self._exec_cancel_dialog,
+            item_list=[
+                ui.UiEditBox(
+                    name=_("login"),
+                    value=("login", Settings().data["kdd"]["user_name"]),
+                ),
+                ui.UiEditBox(name=_("password"), value=("password", "")),
+                ui.UiButton(name=_("&ok"), action=self._exec_kdd_check_credentials),
+                ui.UiButton(
+                    name=_("&cancel"),
+                    action=self._exec_kdd_search_without_credentials_check,
+                ),
+            ],
+        )
+
+    def _exec_kdd_check_credentials(self):
+        if self._current_dialog:
+            # get parameters
+            kwargs = self._current_dialog.get_values()
+            user_name, password = "", ""
+            if "login" in kwargs:
+                user_name = kwargs["login"]
+            if "password" in kwargs:
+                password = kwargs["password"]
+
+            kdd_padding_bytes = KddCrypto(user_name).decrypt(
+                KddCrypto(user_name).get_padding_bytes(*KddApi().get_padding_bytes())
+            )
+
+            success, error_success_message = KddApi().check_credentials(
+                kdd_padding_bytes, user_name, password
+            )
+            if success:
+                Settings().data["kdd"]["user_name"] = user_name
+                Settings().data["kdd"]["password"] = KddCrypto(user_name).encrypt(
+                    password
+                )
+                Settings().save()
+                # Open the search dialog
+                self._exec_kdd_search()
+                # Ask a refresh when self._current_dialog is changed.
+                self._put_in_function_queue(
+                    FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
+                )
+            else:
+                if error_success_message == "Unauthorized User":
+                    error_success_message = _("unauthorized user or wrong password")
+
+                self._current_dialog = ui.UiInfoDialogBox(
+                    message=_("unable to grab credentials. error : {}").format(
+                        error_success_message
+                    ),
+                    action=self._exec_kdd_login_dialog,
                 )
                 # Ask a refresh when self._current_dialog is changed.
                 self._put_in_function_queue(
                     FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
                 )
+
+    def _exec_kdd_search_without_credentials_check(self):
+        self._exec_kdd_search(ignore_credentials_validity=True)
+
+    def _kdd_exec_want_to_download(self):
+        id_media = None
+        # First get the url and filename that user have selected.
+        if isinstance(self._current_dialog, KddBookSearchDialogBox):
+            id_media = self._current_dialog.get_download_info()
+        if isinstance(self._current_dialog, KddMagazineSearchDialogBox):
+            id_media = self._current_dialog.get_download_info()
+        if id_media:
+            self.__kdd_search__current_dialog = self._current_dialog
+            self._current_dialog = ui.UiInfoDialogBox(
+                message=_("download in progress...")
+            )
+            # Ask a refresh when self._current_dialog is changed.
+            self._put_in_function_queue(
+                FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
+            )
+
+            # Call self.__kdd_download_thread_function in a thread.
+            x = threading.Thread(
+                target=self.__kdd_download_thread_function,
+                args=(id_media, self.__current_folder, self.__kdd_end_of_download),
+            )
+            x.start()
+
+    @staticmethod
+    def __kdd_download_thread_function(id_media, current_folder, on_end=None):
+        success = False
+        filename = ""
+        error_message = _("unknown error")
+
+        try:
+            if id_media:
+                user = Settings().data["kdd"]["user_name"]
+                password = KddCrypto(Settings().data["kdd"]["user_name"]).decrypt(
+                    Settings().data["kdd"]["password"]
+                )
+                kdd_padding_bytes = KddCrypto(
+                    Settings().data["kdd"]["user_name"]
+                ).decrypt(
+                    KddCrypto(Settings().data["kdd"]["user_name"]).get_padding_bytes(
+                        *KddApi().get_padding_bytes()
+                    )
+                )
+                success, filename, error_message = KddApi().download(
+                    kdd_padding_bytes, user, password, current_folder, id_media
+                )
+        except Exception as e:
+            success = False
+            error_message = str(e)
+        finally:
+            if on_end is not None:
+                on_end(
+                    **{
+                        "success": success,
+                        "error_message": error_message,
+                        "filename": current_folder / Path(filename),
+                    }
+                )
+
+    def __kdd_end_of_download(self, *args, **kwargs):
+        self._put_in_function_queue(
+            FunctionId.FUNCTION_END_KDD_DOWNLOAD, *args, **kwargs
+        )
+
+    def __end_kdd_download_dlg(self, *args, **kwargs) -> bool:
+        if "success" in kwargs and "filename" in kwargs and "error_message" in kwargs:
+            if kwargs["success"]:
+                # Version 1
+                # # Close the dialog box
+                # self._current_dialog = None
+                # self.__kdd_search__current_dialog = None
+                # # Refresh the current folder and focus on the downloaded filename
+                # self.__init_new_current_folder_and_build_braille_line(
+                #     self.__current_folder, focused_file=kwargs["filename"]
+                # )
+                # Version 2 : Refresh the focused file with the downloaded file BUT stay in the dialog box.
+                # Refresh the current folder and focus on the downloaded filename
+                self.__init_new_current_folder_and_build_braille_line(
+                    self.__current_folder, focused_file=kwargs["filename"]
+                )
+                filename = ui.UiFileManagerTools.friendly_file_name(kwargs["filename"])
+                self._current_dialog = ui.UiInfoDialogBox(
+                    message=_("{} file downloaded successfully.").format(filename),
+                    action=self._exec_kdd_return_back_to_search_dialog,
+                )
+                # Ask a refresh when self._current_dialog is changed.
+                self._put_in_function_queue(
+                    FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
+                )
+            else:
+                error = kwargs["error_message"]
+                if error == "Low Credit":
+                    error = _("low credit")
+                elif error == "Unauthorized User":
+                    error = _("unauthorized user")
+                error_message = _("error can't download the file. error is {}.").format(
+                    error
+                )
+
+                self._current_dialog = ui.UiInfoDialogBox(
+                    message=error_message,
+                    action=self._exec_kdd_return_back_to_search_dialog,
+                )
+                # Ask a refresh when self._current_dialog is changed.
+                self._put_in_function_queue(
+                    FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
+                )
+        return True
+
+    def _exec_kdd_annotate_dialog(self):
+        annotation = None
+
+        if isinstance(self._current_dialog, KddBookSearchDialogBox) or isinstance(
+            self._current_dialog, KddMagazineSearchDialogBox
+        ):
+            annotation = self._current_dialog.get_annotation()
+            if annotation is None:
+                annotation = _("no annotation available")
+
+        if annotation is not None:
+            # The summary is displayed only if there is a valid result.
+            if isinstance(self._current_dialog, KddBookSearchDialogBox) or isinstance(
+                self._current_dialog, KddMagazineSearchDialogBox
+            ):
+                self.__kdd_search__current_dialog = self._current_dialog
+            self._current_dialog = ui.UiMessageDialogBox(
+                name=_("annotate"),
+                buttons=[
+                    ui.UiButton(
+                        name=_("&ok"),
+                        action=self._exec_end_of_kdd_information_dialog,
+                    )
+                ],
+                message=annotation,
+                action_cancelable=self._exec_end_of_kdd_information_dialog,
+            )
+            # Ask a refresh when self._current_dialog is changed.
+            self._put_in_function_queue(
+                FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
+            )
+
+    def _exec_end_of_kdd_information_dialog(self):
+        self._current_dialog = self.__kdd_search__current_dialog
+        self.__kdd_search__current_dialog = None
+        self._put_in_function_queue(FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG)
+
+    def _exec_kdd_return_back_to_search_dialog(self):
+        self._current_dialog = self.__kdd_search__current_dialog
+        if isinstance(self._current_dialog, KddBookSearchDialogBox) or isinstance(
+            self._current_dialog, KddMagazineSearchDialogBox
+        ):
+            self._current_dialog.set_focus(self._current_dialog._result_listbox)
+        self.refresh_app()
+        return True
+
+    def __refresh_dialog_in_dialog(self, *args, **kwargs) -> bool:
+        self.refresh_app()
+        return True
+
+    def _exec_summary_dialog(self):
+        summary = None
+        if isinstance(self._current_dialog, EoleSearchDialogBox):
+            summary = self._current_dialog.get_summary()
+
+        if summary is not None:
+            # The summary is displayed only if there is a valid result.
+            if isinstance(self._current_dialog, EoleSearchDialogBox):
+                self.__eole_search__current_dialog = self._current_dialog
+            self._current_dialog = ui.UiMessageDialogBox(
+                name=_("summary"),
+                buttons=[
+                    ui.UiButton(
+                        name=_("&ok"),
+                        action=self._exec_end_of_eole_information_dialog,
+                    )
+                ],
+                message=summary,
+                action_cancelable=self._exec_end_of_eole_information_dialog,
+            )
+            # Ask a refresh when self._current_dialog is changed.
+            self._put_in_function_queue(
+                FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG
+            )
 
     def _exec_display_error_dialog(self, error_message=None):
         if isinstance(self._current_dialog, EoleSearchDialogBox):
@@ -2402,6 +2762,8 @@ class FileManagerApp(BnoteApp):
                 return self.__end_paste_dlg(*args, **kwargs)
             elif function_id == FunctionId.FUNCTION_END_EOLE_DOWNLOAD:
                 return self.__end_eole_download_dlg(*args, **kwargs)
+            elif function_id == FunctionId.FUNCTION_END_KDD_DOWNLOAD:
+                return self.__end_kdd_download_dlg(*args, **kwargs)
             elif function_id == FunctionId.FUNCTION_FORCE_REFRESH_DIALOG_IN_DIALOG:
                 return self.__refresh_dialog_in_dialog(*args, **kwargs)
             elif function_id == FunctionId.FUNCTION_ON_ASK_REPLACE:
@@ -2410,6 +2772,7 @@ class FileManagerApp(BnoteApp):
                 return self.__end_restore_from_trash_dlg(*args, **kwargs)
             else:
                 return super(FileManagerApp, self).input_function(*args, **kwargs)
+        return False
 
     def input_command(self, data, modifier, key_id) -> bool:
         done = False
@@ -2466,7 +2829,10 @@ class FileManagerApp(BnoteApp):
                 # (0, Keyboard.BrailleFunction.BRAMIGRAPH_F8): self.__do_F8,
                 # (0, Keyboard.BrailleFunction.BRAMIGRAPH_ESCAPE): self.__do_ESC,
                 # (0, Keyboard.BrailleFunction.BRAMIGRAPH_F2): self.__rename_dialog,
-                # (0, Keyboard.BrailleFunction.BRAMIGRAPH_F3): self.__quick_search.do_quick_search_again,
+                (
+                    0,
+                    Keyboard.BrailleFunction.BRAMIGRAPH_F3,
+                ): self.__quick_search.do_quick_search_again,
                 # (0, Keyboard.BrailleFunction.BRAMIGRAPH_DELETE): self.__do_delete,
                 (
                     Keyboard.BrailleModifier.BRAILLE_FLAG_NONE,
@@ -2884,7 +3250,7 @@ class FileManagerApp(BnoteApp):
             self._put_in_function_queue(FunctionId.UNABLE_TO_UPDATE)
         else:
             # Change message and restart service to restart the new bnoteapp.
-            self.refresh_install_message("install done, restart new version...")
+            self.refresh_install_message(_("install done, restart new version..."))
             self._put_in_function_queue(
                 FunctionId.ASK_TERMINATE_BNOTE_AND_RESTART_SERVICE
             )

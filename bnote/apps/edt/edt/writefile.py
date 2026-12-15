@@ -46,7 +46,7 @@ class WriteFile(threading.Thread):
                         log.info("End of document {} paragraphs".format(cnt))
                     break
                 # Just to let others threads running.
-                time.sleep(0.001)
+                time.sleep(0.00001)
                 # print("Line {}: {}".format(cnt, line.strip()))
                 fp.writelines(line + "\r\n")
                 if EDITOR_WRITE_FILE_LOG <= logging.INFO:

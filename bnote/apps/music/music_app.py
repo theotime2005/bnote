@@ -51,22 +51,15 @@ class MusicApp(EditorBaseApp):
         self.channel = "radio"
         # affiche ou masque les menus d'export, d'insertion et d'audio
         extention = str(file_name).split(".")[-1]
-        if (
-            extention == "bxml"
-            and Settings().data["music_bxml"]["edit_mode"] in ["read", "listen"]
-        ) or (
-            extention == "musicxml"
-            and Settings().data["music_xml"]["edit_mode"] in ["read", "listen"]
-        ):
+        if (extention == "bxml" and Settings().data["music_bxml"]["edit_mode"] in ["read", "listen"]) or (extention == "musicxml" and Settings().data["music_xml"]["edit_mode"] in ["read", "listen"]):
             self._menu.get_object(self.export).hide()
             self._menu.get_object(self.insert).hide()
-        if (
-            extention == "bxml" and Settings().data["music_bxml"]["edit_mode"] == "read"
-        ) or (
-            extention == "musicxml"
-            and Settings().data["music_xml"]["edit_mode"] == "read"
-        ):
+        if (extention == "bxml" and Settings().data["music_bxml"]["edit_mode"] == "read") or (extention == "musicxml" and Settings().data["music_xml"]["edit_mode"] == "read"):
             self._menu.get_object(self.audio).hide()
+        if extention == "bxml":
+            self._menu.get_object(self._exec_export_bxml).hide()
+        elif extention == "musicxml":
+            self._menu.get_object(self._exec_export_musicxml).hide()
         # On masque l'avance en braille abrégé inutile en musique
         self._menu.get_object(self._toggle_grade2_from_menu).hide()
 
@@ -127,7 +120,7 @@ class MusicApp(EditorBaseApp):
                             shortcut_key="S",
                         ),
                         ui.UiMenuBar(
-                            name=_("&export"),
+                            name=_("e&xport"),
                             action=self.export,
                             menu_item_list=[
                                 ui.UiMenuItem(
@@ -433,6 +426,24 @@ class MusicApp(EditorBaseApp):
     #     self.shutdown(True)
 
     def _exec_play_score(self):
+        self._current_dialog = ui.UiDialogBox(
+            name=_("insert"),
+            item_list=[
+                ui.UiButton(name=_("&play"), action=self._exec_valid_play_score_dialog),
+                ui.UiButton(name=_("&cancel"), action=self._exec_cancel_dialog),
+                ui.UiEditBox(name=_("&start measure"), value=("start", "0")),
+                ui.UiEditBox(name=_("&end measure"), value=("end", "1000")),
+            ],
+            action_cancelable=self._exec_cancel_dialog,
+        )
+
+    def _exec_valid_play_score_dialog(self):
+        log.info("callback:_exec_valid_text_dialog")
+        # Read parameters of dialog box.
+        kwargs = self._current_dialog.get_values()
+        log.info(f"{kwargs=}")
+        start_measure = kwargs["start"]
+        end_measure = kwargs["end"]
         # Display save in progress...
         self._current_dialog = ui.UiInfoDialogBox(message=_("saving..."))
         # Delete the previous file if exists.
@@ -449,6 +460,8 @@ class MusicApp(EditorBaseApp):
             self._end_save_midi,
             FunctionId.FUNCTION_CLOSE_DIALOG_BOX,
             extension,
+            start_measure,
+            end_measure,
         )
         write_file.start()
         # After saving the file _end_save_midi is called.
@@ -536,6 +549,37 @@ class MusicApp(EditorBaseApp):
                 editor.Editor.Functions.PUT_STRING, **{"text": content}
             )
 
+    # Dialog box to insert work title
+    def _exec_insert_work_title(self):
+        self._current_dialog = ui.UiDialogBox(
+            name=_("insert"),
+            item_list=[
+                ui.UiEditBox(name=_("&work title"), value=("title", _("score's work title"))),
+                ui.UiButton(
+                    name=_("&insert"), action=self._exec_valid_insert_title_dialog
+                ),
+                ui.UiButton(name=_("&cancel"), action=self._exec_cancel_dialog),
+            ],
+            action_cancelable=self._exec_cancel_dialog,
+        )
+
+    def _exec_valid_insert_work_title_dialog(self):
+        log.info("callback:_exec_valid_work_title_dialog")
+        # Read parameters of dialog box.
+        kwargs = self._current_dialog.get_values()
+        log.info(f"{kwargs=}")
+        text_original = kwargs["title"]
+        text_convert = ""
+        for character in text_original:
+            if ord(character) == 32:
+                character = chr(160)
+                text_convert += character
+            else:
+                text_convert += character
+        self.insert_in_document(
+            self.convert_to_8_dots(b56 + 2 * b23 + b2456 + b2345 + b25) + text_convert
+        )
+
     # Dialog box to insert title
     def _exec_insert_title(self):
         self._current_dialog = ui.UiDialogBox(
@@ -564,7 +608,7 @@ class MusicApp(EditorBaseApp):
             else:
                 text_convert += character
         self.insert_in_document(
-            self.convert_to_8_dots(b56 + 2 * b23 + b2345) + text_convert
+            self.convert_to_8_dots(b56 + 2 * b23 + b14 + b2345 + b25) + text_convert
         )
 
     # Dialog box to insert sub title
@@ -597,7 +641,7 @@ class MusicApp(EditorBaseApp):
             else:
                 text_convert += character
         self.insert_in_document(
-            self.convert_to_8_dots(b56 + 2 * b23 + b234) + text_convert
+            self.convert_to_8_dots(b56 + 2 * b23 + b14 + b234 + b25) + text_convert
         )
 
     # Dialog box to insert composer
@@ -630,7 +674,7 @@ class MusicApp(EditorBaseApp):
             else:
                 text_convert += character
         self.insert_in_document(
-            self.convert_to_8_dots(b56 + 2 * b23 + b14) + text_convert
+            self.convert_to_8_dots(b56 + 2 * b23 + b14 + b14 + b25) + text_convert
         )
 
     # Dialog box to insert lyricist
@@ -663,7 +707,7 @@ class MusicApp(EditorBaseApp):
             else:
                 text_convert += character
         self.insert_in_document(
-            self.convert_to_8_dots(b56 + 2 * b23 + b123) + text_convert
+            self.convert_to_8_dots(b56 + 2 * b23 + b14 + b123 + b25) + text_convert
         )
 
     # Dialog box to insert simple text
@@ -696,7 +740,7 @@ class MusicApp(EditorBaseApp):
             else:
                 text_convert += character
         self.insert_in_document(
-            self.convert_to_8_dots(b56 + 2 * b23 + b2456) + text_convert
+            self.convert_to_8_dots(b56 + 2 * b23 + b14 + b2456 + b25) + text_convert
         )
 
     # Dialog box to insert part name

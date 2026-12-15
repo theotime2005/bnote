@@ -137,8 +137,8 @@ class EoleAccessToken:
                     ):
                         self.__token_access, error_message = self.__get_token_access()
         except Exception as e:
-            print(f"acquire_access_token() => {e=}")
-            error_message = e
+            # print(f"acquire_access_token() => {e=}")
+            error_message = str(e)
             self.__cleanup_data()
 
         return self.__token_access, error_message
@@ -246,15 +246,3 @@ class EoleAccessToken:
             return self.__token_access, error_success_message
         # print("__get_token_access returns None")
         return None, "Error in step 6"
-
-
-if __name__ == "__main__":
-
-    the_user_name = "eurobraille_user1"
-    the_password = "fake_password"
-
-    print(f"eole_access_token = EoleAccessToken({the_user_name=}, {the_password=})")
-    eole_access_token = EoleAccessToken(user_name=the_user_name, password=the_password)
-
-    access_token = eole_access_token.acquire_access_token()
-    print(f"{access_token=}")

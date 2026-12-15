@@ -1,0 +1,1026 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="kdd" targetNamespace="http://api.kdd.cz/"
+			 xmlns="http://schemas.xmlsoap.org/wsdl/"
+			 xmlns:tns="http://api.kdd.cz/" 
+			 xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+			 xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/">
+	
+	<types>
+		<schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="http://api.kdd.cz/">
+			<complexType name="requestIdTypFind">
+				<all>
+					<element name="idTyp" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="find" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			
+			<complexType name="requestFindMaxresOffset">
+				<all>
+					<element name="find" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="maxResults" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="offset" type="xsd:int" minOccurs="0" default="0"/>
+				</all>
+			</complexType>
+			
+			<complexType name="requestFindMaxresOffsetStav">
+				<all>
+					<element name="find" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="maxResults" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="offset" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="stav" type="xsd:string" minOccurs="0" nillable="true"/>
+				</all>
+			</complexType>
+			
+			<complexType name="requestIdMedia">
+				<all>
+					<element name="idMedia" type="xsd:int"/>
+				</all>
+			</complexType>
+
+			<complexType name="requestIdCasopis">
+				<all>
+					<element name="idCasopis" type="xsd:int" minOccurs="0" nillable="true"/>
+				</all>
+			</complexType>
+
+			<complexType name="requestMediaDownload">
+				<all>
+					<element name="idMedia" type="xsd:int"/>
+					<element name="ePubMode" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="requestZoraDownload">
+				<all>
+					<element name="idMedia" type="xsd:int"/>
+					<element name="audio" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="ePubMode" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+
+			<complexType name="resultIdNazev">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="nazev" type="xsd:string"/>
+				</all>
+			</complexType>			
+			<complexType name="resultsetIdNazev">
+				<sequence>
+					<element name="item" type="tns:resultIdNazev" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>
+			
+			<complexType name="resultIdJmeno">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="jmeno" type="xsd:string"/>
+				</all>
+			</complexType>			
+			<complexType name="resultsetIdJmeno">
+				<sequence>
+					<element name="item" type="tns:resultIdJmeno" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>
+			
+			<complexType name="resultIdNazevAnotace">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="nazev" type="xsd:string"/>
+					<element name="anotace" type="xsd:string" nillable="true"/>
+					<element name="stav" type="xsd:string"/>
+				</all>
+			</complexType>
+			<complexType name="resultsetIdNazevAnnotace">
+				<sequence>
+					<element name="item" type="tns:resultIdNazevAnotace" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>
+
+			<complexType name="resultsetIntegers">
+				<sequence>
+					<element name="item" type="xsd:int" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>
+
+			<complexType name="requestMediaKnihy">
+				<all>
+					<element name="idTyp" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idZanr" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idForma" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idAutor" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idNakladatelstvi" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="findNazev" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findPodnazev" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findPrekladNazvu" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findAnotace" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findAutor" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findZanr" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findNakladatelstvi" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="maxResults" type="xsd:int" minOccurs="0" default="100"/>
+					<element name="offset" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="sortByDate" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortDescending" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="requestCountMediaKnihy">
+				<all>
+					<element name="idTyp" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idZanr" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idForma" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idAutor" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idNakladatelstvi" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="findNazev" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findPodnazev" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findPrekladNazvu" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findAnotace" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findAutor" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findZanr" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findNakladatelstvi" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="resultMediaKnihy">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="nazev" type="xsd:string"/>
+					<element name="podnazev" type="xsd:string" nillable="true"/>
+					<element name="preklad_nazvu" type="xsd:string" nillable="true"/>
+					<element name="cena" type="xsd:int" nillable="true"/>
+					<element name="autori" type="xsd:string"/>
+					<element name="anotace" type="xsd:string" nillable="true"/>
+					<element name="predmetova_skupina" type="xsd:string"/>
+					<element name="nakladatelstvi" type="xsd:string"/>
+					<element name="rok_vydani" type="xsd:int"/>
+					<element name="typ_dokumentu" type="xsd:string"/>
+				</all>
+			</complexType>			
+			<complexType name="resultsetMediaKnihy">
+				<sequence>
+					<element name="item" type="tns:resultMediaKnihy" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>			
+			
+			<complexType name="requestKomentare">
+				<all>
+					<element name="idMedia" type="xsd:int"/>
+					<element name="maxResults" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="offset" type="xsd:int" minOccurs="0" default="0"/>
+				</all>
+			</complexType>
+			<complexType name="resultKomentare">
+				<all>
+					<element name="komentar" type="xsd:string"/>
+					<element name="precteno" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni" type="xsd:int" nillable="true"/>
+					<element name="autor" type="xsd:string"/>
+				</all>
+			</complexType>			
+			<complexType name="resultsetKomentare">
+				<sequence>
+					<element name="item" type="tns:resultKomentare" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>			
+
+			<complexType name="requestMyHodnoceni">
+				<all>
+					<element name="idMedia" type="xsd:int"/>
+				</all>
+			</complexType>
+			<complexType name="resultMyHodnoceni">
+				<all>
+					<element name="komentar" type="xsd:string" nillable="true"/>
+					<element name="precteno" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni" type="xsd:int" nillable="true"/>
+					<element name="verejny" type="xsd:int" nillable="true"/>
+					<element name="datum" type="date"/>
+				</all>
+			</complexType>
+			<complexType name="requestSendHodnoceni">
+				<all>
+					<element name="idMedia" type="xsd:int"/>
+					<element name="komentar" type="xsd:string" nillable="true"/>
+					<element name="precteno" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni" type="xsd:int" nillable="true"/>
+					<element name="verejny" type="xsd:int"/>
+				</all>
+			</complexType>
+			
+									
+			<complexType name="requestMediaCasopisy">
+				<all>
+					<element name="idCasopis" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="rok" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="poradoveCislo" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="maxResults" type="xsd:int" minOccurs="0" default="100"/>
+					<element name="offset" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="listFromSelected" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortByDate" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortDescending" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="requestCountMediaCasopisy">
+				<all>
+					<element name="idCasopis" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="rok" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="poradoveCislo" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="listFromSelected" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortDescending" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="resultMediaCasopisy">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="nazev" type="xsd:string"/>
+					<element name="udaje" type="xsd:string" nillable="true"/>
+					<element name="cena" type="xsd:int" nillable="true"/>
+					<element name="rok_vydani" type="xsd:int"/>
+					<element name="poradove_cislo" type="xsd:int"/>
+					<element name="casopis" type="xsd:string"/>
+				</all>
+			</complexType>			
+			<complexType name="resultsetMediaCasopisy">
+				<sequence>
+					<element name="item" type="tns:resultMediaCasopisy" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>
+
+			<complexType name="requestMediaAudio">
+				<all>
+					<element name="idTyp" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idZanr" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idSerie" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idRezie" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="findNazev" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findPrekladNazvu" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findAnotace" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findSerie" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findZanr" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findRezie" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="maxResults" type="xsd:int" minOccurs="0" default="100"/>
+					<element name="offset" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="sortByDate" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortDescending" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="requestCountMediaAudio">
+				<all>
+					<element name="idTyp" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idZanr" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idSerie" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="idRezie" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="findNazev" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findPrekladNazvu" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findAnotace" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findSerie" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findZanr" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findRezie" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="resultMediaAudio">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="nazev" type="xsd:string"/>
+					<element name="nazev_serie" type="xsd:string" nillable="true"/>
+					<element name="cislo_serie" type="xsd:int" nillable="true"/>
+					<element name="nazev_epizody" type="xsd:string" nillable="true"/>
+					<element name="cislo_epizody" type="xsd:int" nillable="true"/>
+					<element name="pocet_epizod" type="xsd:int" nillable="true"/>
+					<element name="preklad_nazvu" type="xsd:string" nillable="true"/>
+					<element name="originalni_nazev_epizody" type="xsd:string" nillable="true"/>
+					<element name="cena" type="xsd:int" nillable="true"/>
+					<element name="anotace" type="xsd:string" nillable="true"/>
+					<element name="anotace_epizody" type="xsd:string" nillable="true"/>
+					<element name="predmetova_skupina" type="xsd:string"/>
+					<element name="typ_dokumentu" type="xsd:string"/>
+					<element name="reziseri" type="xsd:string" nillable="true"/>
+					<element name="producent" type="xsd:string" nillable="true"/>
+					<element name="zeme_puvodu" type="xsd:string" nillable="true"/>
+					<element name="obsazeni" type="xsd:string" nillable="true"/>
+					<element name="delka" type="xsd:int" nillable="true"/>
+					<element name="rok_vydani" type="xsd:int" nillable="true"/>
+					<element name="rok_vyroby_ad" type="xsd:int" nillable="true"/>
+					<element name="vice_informaci" type="xsd:string" nillable="true"/>
+				</all>
+			</complexType>
+			<complexType name="resultsetMediaAudio">
+				<sequence>
+					<element name="item" type="tns:resultMediaAudio" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>
+
+			<complexType name="requestMediaZora">
+				<all>
+					<element name="idCasopis" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="rok" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="poradoveCislo" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="findClanek" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findClanekObsah" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="maxResults" type="xsd:int" minOccurs="0" default="100"/>
+					<element name="offset" type="xsd:int" minOccurs="0" default="0"/>
+					<element name="listFromSelected" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortByDate" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortDescending" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="requestCountMediaZora">
+				<all>
+					<element name="idCasopis" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="rok" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="poradoveCislo" type="xsd:int" minOccurs="0" nillable="true"/>
+					<element name="findClanek" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="findClanekObsah" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="wordMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="orMode" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="listFromSelected" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="sortDescending" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			<complexType name="resultMediaZora">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="nazev" type="xsd:string"/>
+					<element name="rok_vydani" type="xsd:int"/>
+					<element name="poradove_cislo" type="xsd:int"/>
+					<element name="casopis" type="xsd:string"/>
+					<element name="id_casopis" type="xsd:int"/>
+					<element name="has_text" type="xsd:boolean"/>
+					<element name="has_audio" type="xsd:boolean"/>
+					<element name="clanky" type="tns:resultsetIdNazev"/>
+					<element name="clanky_vyhledane" type="tns:resultsetIdNazev"/>
+				</all>
+			</complexType>
+			<complexType name="resultsetMediaZora">
+				<sequence>
+					<element name="item" type="tns:resultMediaZora" minOccurs="0" maxOccurs="unbounded"/>
+				</sequence>
+			</complexType>
+			<complexType name="requestIdClanek">
+				<all>
+					<element name="idClanek" type="xsd:int"/>
+				</all>
+			</complexType>
+			<complexType name="resultClanekText">
+				<all>
+					<element name="id_casopis" type="xsd:int"/>
+					<element name="nazev" type="xsd:string"/>
+					<element name="text" type="xsd:string"/>
+				</all>
+			</complexType>
+
+			<complexType name="resultMediaDescription">
+				<all>
+					<element name="id" type="xsd:int"/>
+					<element name="kategorie" type="xsd:string"/>
+					<element name="nazev" type="xsd:string"/>
+					<element name="podnazev" type="xsd:string" nillable="true"/>
+					<element name="preklad_nazvu" type="xsd:string" nillable="true"/>
+					<element name="autori" type="xsd:string"/>
+					<element name="autor_neprimy" type="xsd:string" nillable="true"/>
+					<element name="typ_dokumentu" type="xsd:string"/>
+					<element name="predmetova_skupina" type="xsd:string"/>
+					<element name="forma" type="xsd:string" nillable="true"/>
+					<element name="anotace" type="xsd:string" nillable="true"/>
+					<element name="poznamka" type="xsd:string" nillable="true"/>
+					<element name="nakladatelstvi" type="xsd:string"/>
+					<element name="rok_vydani" type="xsd:int"/>
+					<element name="poradove_cislo" type="xsd:int" nillable="true"/>
+					<element name="misto_vydani" type="xsd:string" nillable="true"/>
+					<element name="isbn" type="xsd:string" nillable="true"/>
+					<element name="rozsah" type="xsd:string" nillable="true"/>
+					<element name="format" type="xsd:string" nillable="true"/>
+					<element name="cena" type="xsd:int" nillable="true"/>
+					<element name="stav_zdroje" type="xsd:string" nillable="true"/>
+					<element name="format_zpracovani" type="xsd:string" nillable="true"/>
+					<element name="stav_po_zpracovani" type="xsd:string" nillable="true"/>
+					<element name="kodovani" type="xsd:string" nillable="true"/>
+					<element name="archivace" type="xsd:string" nillable="true"/>
+					<element name="approved_date" type="date" nillable="true"/>
+					<element name="typ_anotace" type="xsd:string" nillable="true"/>
+					<element name="id_edice" type="xsd:int" nillable="true"/>
+					<element name="nazev_edice" type="xsd:string" nillable="true"/>
+					<element name="velikost_souboru" type="xsd:int"/>
+					<element name="downloads" type="xsd:int"/>
+					<element name="stav" type="xsd:string"/>
+					<element name="hodnoceni_pocet" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni_prumer" type="xsd:int" nillable="true"/>
+					<element name="komentaru_pocet" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni_1_pocet" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni_2_pocet" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni_3_pocet" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni_4_pocet" type="xsd:int" nillable="true"/>
+					<element name="hodnoceni_5_pocet" type="xsd:int" nillable="true"/>
+				</all>
+			</complexType>
+
+			<complexType name="resultMediaDownload">
+				<all>
+					<element name="file_name" type="xsd:string"/>
+					<element name="file_size" type="xsd:int"/>
+					<element name="file_body" type="xsd:base64Binary"/>
+				</all>
+			</complexType>
+			
+			
+			<complexType name="requestRegisterUser">
+				<all>
+					<element name="username" type="xsd:string"/>
+					<element name="password" type="xsd:string"/>
+					<element name="email" type="xsd:string"/>
+					<element name="name" type="xsd:string"/>
+					<element name="surname" type="xsd:string"/>
+					<element name="birth" type="xsd:date"/>
+					<element name="ztp" type="xsd:string"/>
+					<element name="street" type="xsd:string"/>
+					<element name="city" type="xsd:string"/>
+					<element name="zip" type="xsd:string"/>
+					<element name="sex" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="phone" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="blind" type="xsd:boolean" minOccurs="0" nillable="true"/>
+					<element name="braillsky_radek" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="pc_v_praci" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="konvert_do_utf8" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			
+			<complexType name="requestUpdateUser">
+				<all>
+					<element name="email" type="xsd:string"/>
+					<element name="name" type="xsd:string"/>
+					<element name="surname" type="xsd:string"/>
+					<element name="street" type="xsd:string"/>
+					<element name="city" type="xsd:string"/>
+					<element name="zip" type="xsd:string"/>
+					<element name="sex" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="phone" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="blind" type="xsd:boolean" minOccurs="0" nillable="true"/>
+					<element name="braillsky_radek" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="pc_v_praci" type="xsd:boolean" minOccurs="0" default="false"/>
+					<element name="konvert_do_utf8" type="xsd:boolean" minOccurs="0" default="false"/>
+				</all>
+			</complexType>
+			
+			<complexType name="requestUpdatePassword">
+				<all>
+					<element name="password" type="xsd:string"/>
+				</all>
+			</complexType>
+			
+			<complexType name="resultUserDetails">
+				<all>
+					<element name="email" type="string"/>
+					<element name="name" type="xsd:string" nillable="true"/>
+					<element name="surname" type="xsd:string" nillable="true"/>
+					<element name="street" type="xsd:string" nillable="true"/>
+					<element name="city" type="xsd:string" nillable="true"/>
+					<element name="zip" type="xsd:string" nillable="true"/>
+					<element name="sex" type="xsd:string" nillable="true"/>
+					<element name="phone" type="xsd:string" nillable="true"/>
+					<element name="blind" type="xsd:boolean" nillable="true"/>
+					<element name="braillsky_radek" type="xsd:boolean" nillable="true"/>
+					<element name="pc_v_praci" type="xsd:boolean" nillable="true"/>
+					<element name="konvert_do_utf8" type="xsd:boolean" nillable="true"/>
+				</all>
+			</complexType>
+
+			<complexType name="authHeaderData">
+				<all>
+					<element name="apiKey" type="xsd:string"/>
+					<element name="username" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="password" type="xsd:string" minOccurs="0" nillable="true"/>
+					<element name="lang" type="xsd:string" minOccurs="0" default="cs"/>
+				</all>
+			</complexType>
+		</schema>
+	</types>
+	
+	
+    <message name="listKnihyTypyResponse">
+        <part name="response" type="tns:resultsetIdNazev"/>
+    </message>
+		
+    <message name="listKnihyZanryParams">
+        <part name="parameters" type="tns:requestIdTypFind"/>
+    </message>
+    <message name="listKnihyZanryResponse">
+        <part name="response" type="tns:resultsetIdNazev"/>
+    </message>
+	
+    <message name="listKnihyFormyParams">
+        <part name="parameters" type="tns:requestIdTypFind"/>
+    </message>
+    <message name="listKnihyFormyResponse">
+        <part name="response" type="tns:resultsetIdNazev"/>
+    </message>
+	
+    <message name="listAutoryParams">
+        <part name="parameters" type="tns:requestFindMaxresOffset"/>
+    </message>
+    <message name="listAutoryResponse">
+        <part name="response" type="tns:resultsetIdJmeno"/>
+    </message>
+	
+    <message name="listNakladatelstviParams">
+        <part name="parameters" type="tns:requestFindMaxresOffset"/>
+    </message>
+    <message name="listNakladatelstviResponse">
+        <part name="response" type="tns:resultsetIdNazev"/>
+    </message>
+	
+	<message name="listMediaKnihyParams">
+		<part name="parameters" type="tns:requestMediaKnihy"/>
+	</message>
+	<message name="listMediaKnihyResponse">
+		<part name="response" type="tns:resultsetMediaKnihy"/>
+	</message>
+    <message name="countMediaKnihyParams">
+        <part name="parameters" type="tns:requestCountMediaKnihy"/>
+    </message>
+    <message name="countMediaKnihyResponse">
+        <part name="response" type="xsd:int"/>
+    </message>
+	
+    <message name="listKomentareParams">
+        <part name="parameters" type="tns:requestKomentare"/>
+    </message>
+    <message name="listKomentareResponse">
+        <part name="response" type="tns:resultsetKomentare"/>
+    </message>
+	<message name="myHodnoceniParams">
+		<part name="parameters" type="tns:requestMyHodnoceni"/>
+	</message>
+	<message name="myHodnoceniResponse">
+		<part name="response" type="tns:resultMyHodnoceni"/>
+	</message>
+	<message name="sendHodnoceniParams">
+		<part name="parameters" type="tns:requestSendHodnoceni"/>
+	</message>
+	<message name="sendHodnoceniResponse">
+		<part name="response" type="xsd:boolean"/>
+	</message>
+	
+	
+	
+    <message name="listCasopisyParams">
+        <part name="parameters" type="tns:requestFindMaxresOffsetStav"/>
+    </message>
+    <message name="listCasopisyResponse">
+        <part name="response" type="tns:resultsetIdNazevAnnotace"/>
+    </message>
+			
+	<message name="listMediaCasopisyParams">
+		<part name="parameters" type="tns:requestMediaCasopisy"/>
+	</message>
+	<message name="listMediaCasopisyResponse">
+		<part name="response" type="tns:resultsetMediaCasopisy"/>
+	</message>
+    <message name="countMediaCasopisyParams">
+        <part name="parameters" type="tns:requestCountMediaCasopisy"/>
+    </message>
+    <message name="countMediaCasopisyResponse">
+        <part name="response" type="xsd:int"/>
+    </message>
+	
+	
+    <message name="listAudioTypyResponse">
+        <part name="response" type="tns:resultsetIdNazev"/>
+    </message>
+    <message name="listAudioZanryParams">
+        <part name="parameters" type="tns:requestIdTypFind"/>
+    </message>
+    <message name="listAudioZanryResponse">
+        <part name="response" type="tns:resultsetIdNazev"/>
+    </message>
+	<message name="listAudioSerieParams">
+		<part name="parameters" type="tns:requestFindMaxresOffset"/>
+	</message>
+	<message name="listAudioSerieResponse">
+		<part name="response" type="tns:resultsetIdNazev"/>
+	</message>
+	<message name="listRezieParams">
+		<part name="parameters" type="tns:requestFindMaxresOffset"/>
+	</message>
+	<message name="listRezieResponse">
+		<part name="response" type="tns:resultsetIdJmeno"/>
+	</message>
+
+	<message name="listMediaAudioParams">
+		<part name="parameters" type="tns:requestMediaAudio"/>
+	</message>
+	<message name="listMediaAudioResponse">
+		<part name="response" type="tns:resultsetMediaAudio"/>
+	</message>
+	<message name="countMediaAudioParams">
+		<part name="parameters" type="tns:requestCountMediaAudio"/>
+	</message>
+	<message name="countMediaAudioResponse">
+		<part name="response" type="xsd:int"/>
+	</message>
+
+	<message name="listCasopisyZoraParams">
+		<part name="parameters" type="tns:requestFindMaxresOffsetStav"/>
+	</message>
+	<message name="listCasopisyZoraResponse">
+		<part name="response" type="tns:resultsetIdNazevAnnotace"/>
+	</message>
+	<message name="listRokyZoraParams">
+		<part name="parameters" type="tns:requestIdCasopis"/>
+	</message>
+	<message name="listRokyZoraResponse">
+		<part name="response" type="tns:resultsetIntegers"/>
+	</message>
+
+	<message name="listMediaZoraParams">
+		<part name="parameters" type="tns:requestMediaZora"/>
+	</message>
+	<message name="listMediaZoraResponse">
+		<part name="response" type="tns:resultsetMediaZora"/>
+	</message>
+	<message name="countMediaZoraParams">
+		<part name="parameters" type="tns:requestCountMediaZora"/>
+	</message>
+	<message name="countMediaZoraResponse">
+		<part name="response" type="xsd:int"/>
+	</message>
+	<message name="zoraClanekTextParams">
+		<part name="parameters" type="tns:requestIdClanek"/>
+	</message>
+	<message name="zoraClanekTextResponse">
+		<part name="parameters" type="tns:resultClanekText"/>
+	</message>
+	<message name="zoraDownloadParams">
+		<part name="parameters" type="tns:requestZoraDownload"/>
+	</message>
+	<message name="zoraDownloadResponse">
+		<part name="parameters" type="tns:resultMediaDownload"/>
+	</message>
+
+
+	<message name="mediaDescriptionParams">
+		<part name="parameters" type="tns:requestIdMedia"/>
+	</message>
+	<message name="mediaDescriptionResponse">
+		<part name="response" type="tns:resultMediaDescription"/>
+	</message>
+
+    <message name="mediaDownloadParams">
+        <part name="parameters" type="tns:requestMediaDownload"/>
+    </message>
+    <message name="mediaDownloadResponse">
+        <part name="parameters" type="tns:resultMediaDownload"/>
+    </message>
+
+
+	<message name="registerUserParams">
+		<part name="parameters" type="tns:requestRegisterUser"/>
+	</message>
+	<message name="registerUserResponse">
+		<part name="response" type="xsd:boolean"/>
+	</message>
+	
+	<message name="updateUserParams">
+		<part name="parameters" type="tns:requestUpdateUser"/>
+	</message>
+	<message name="updateUserResponse">
+		<part name="response" type="xsd:boolean"/>
+	</message>
+	
+	<message name="updatePasswordParams">
+		<part name="parameters" type="tns:requestUpdatePassword"/>
+	</message>
+	<message name="updatePasswordResponse">
+		<part name="response" type="xsd:boolean"/>
+	</message>
+	
+    <message name="userDetailsResponse">
+        <part name="response" type="tns:resultUserDetails"/>
+    </message>
+    <message name="userCreditResponse">
+        <part name="response" type="xsd:int"/>
+    </message>
+	
+	
+	<message name="kddHeader">
+        <part name="authHeader" type="tns:authHeaderData"/>
+	</message>
+	
+    <portType name="kddPortType">
+        <operation name="listKnihyTypy">
+            <output name="listKnihyTypyOutput" message="tns:listKnihyTypyResponse"/>
+        </operation>
+        <operation name="listKnihyZanry">
+            <input name="listKnihyZanryInput" message="tns:listKnihyZanryParams"/>
+            <output name="listKnihyZanryOutput" message="tns:listKnihyZanryResponse"/>
+        </operation>
+        <operation name="listKnihyFormy">
+            <input name="listKnihyFormyInput" message="tns:listKnihyFormyParams"/>
+            <output name="listKnihyFormyOutput" message="tns:listKnihyFormyResponse"/>
+        </operation>
+        <operation name="listAutory">
+            <input name="listAutoryInput" message="tns:listAutoryParams"/>
+            <output name="listAutoryOutput" message="tns:listAutoryResponse"/>
+        </operation>
+        <operation name="listNakladatelstvi">
+            <input name="listNakladatelstviInput" message="tns:listNakladatelstviParams"/>
+            <output name="listNakladatelstviOutput" message="tns:listNakladatelstviResponse"/>
+        </operation>
+		<operation name="listMediaKnihy">
+			<input name="listMediaKnihyInput" message="tns:listMediaKnihyParams"/>
+			<output name="listMediaKnihyOutput" message="tns:listMediaKnihyResponse"/>
+		</operation>
+		<operation name="countMediaKnihy">
+			<input name="countMediaKnihyInput" message="tns:countMediaKnihyParams"/>
+			<output name="countMediaKnihyOutput" message="tns:countMediaKnihyResponse"/>
+		</operation>
+		<operation name="listKomentare">
+			<input name="listKomentareInput" message="tns:listKomentareParams"/>
+			<output name="listKomentareOutput" message="tns:listKomentareResponse"/>
+		</operation>
+		<operation name="myHodnoceni">
+			<input name="myHodnoceniInput" message="tns:myHodnoceniParams"/>
+			<output name="myHodnoceniOutput" message="tns:myHodnoceniResponse"/>
+		</operation>
+		<operation name="sendHodnoceni">
+			<input name="sendHodnoceniInput" message="tns:sendHodnoceniParams"/>
+			<output name="sendHodnoceniOutput" message="tns:sendHodnoceniResponse"/>
+		</operation>
+		
+        <operation name="listCasopisy">
+            <input name="listCasopisyInput" message="tns:listCasopisyParams"/>
+            <output name="listCasopisyOutput" message="tns:listCasopisyResponse"/>
+        </operation>
+		<operation name="listMediaCasopisy">
+			<input name="listMediaCasopisyInput" message="tns:listMediaCasopisyParams"/>
+			<output name="listMediaCasopisyOutput" message="tns:listMediaCasopisyResponse"/>
+		</operation>
+		<operation name="countMediaCasopisy">
+			<input name="countMediaCasopisyInput" message="tns:countMediaCasopisyParams"/>
+			<output name="countMediaCasopisyOutput" message="tns:countMediaCasopisyResponse"/>
+		</operation>
+		
+        <operation name="listAudioTypy">
+            <output name="listAudioTypyOutput" message="tns:listAudioTypyResponse"/>
+        </operation>
+        <operation name="listAudioZanry">
+            <input name="listAudioZanryInput" message="tns:listAudioZanryParams"/>
+            <output name="listAudioZanryOutput" message="tns:listAudioZanryResponse"/>
+        </operation>
+		<operation name="listAudioSerie">
+			<input name="listAudioSerieInput" message="tns:listAudioSerieParams"/>
+			<output name="listAudioSerieOutput" message="tns:listAudioSerieResponse"/>
+		</operation>
+		<operation name="listRezie">
+			<input name="listRezieInput" message="tns:listRezieParams"/>
+			<output name="listRezieOutput" message="tns:listRezieResponse"/>
+		</operation>
+		<operation name="listMediaAudio">
+			<input name="listMediaAudioInput" message="tns:listMediaAudioParams"/>
+			<output name="listMediaAudioOutput" message="tns:listMediaAudioResponse"/>
+		</operation>
+		<operation name="countMediaAudio">
+			<input name="countMediaAudioInput" message="tns:countMediaAudioParams"/>
+			<output name="countMediaAudioOutput" message="tns:countMediaAudioResponse"/>
+		</operation>
+
+		<operation name="listCasopisyZora">
+			<input name="listCasopisyZoraInput" message="tns:listCasopisyZoraParams"/>
+			<output name="listCasopisyZoraOutput" message="tns:listCasopisyZoraResponse"/>
+		</operation>
+		<operation name="listRokyZora">
+			<input name="listRokyZoraInput" message="tns:listRokyZoraParams"/>
+			<output name="listRokyZoraOutput" message="tns:listRokyZoraResponse"/>
+		</operation>
+		<operation name="listMediaZora">
+			<input name="listMediaZoraInput" message="tns:listMediaZoraParams"/>
+			<output name="listMediaZoraOutput" message="tns:listMediaZoraResponse"/>
+		</operation>
+		<operation name="countMediaZora">
+			<input name="countMediaZoraInput" message="tns:countMediaZoraParams"/>
+			<output name="countMediaZoraOutput" message="tns:countMediaZoraResponse"/>
+		</operation>
+		<operation name="zoraClanekText">
+			<input name="zoraClanekTextInput" message="tns:zoraClanekTextParams"/>
+			<output name="zoraClanekTextOutput" message="tns:zoraClanekTextResponse"/>
+		</operation>
+		<operation name="zoraDownload">
+			<input name="zoraDownloadInput" message="tns:zoraDownloadParams"/>
+			<output name="zoraDownloadOutput" message="tns:zoraDownloadResponse"/>
+		</operation>
+
+
+		<operation name="mediaDescription">
+			<input name="mediaDescriptionInput" message="tns:mediaDescriptionParams"/>
+			<output name="mediaDescriptionOutput" message="tns:mediaDescriptionResponse"/>
+		</operation>
+        <operation name="mediaDownload">
+            <input name="mediaDownloadInput" message="tns:mediaDownloadParams"/>
+            <output name="mediaDownloadOutput" message="tns:mediaDownloadResponse"/>
+        </operation>
+		
+		<operation name="registerUser">
+			<input name="registerUserInput" message="tns:registerUserParams"/>
+			<output name="registerUserOutput" message="tns:registerUserResponse"/>
+		</operation>
+		<operation name="updateUser">
+			<input name="updateUserInput" message="tns:updateUserParams"/>
+			<output name="updateUserOutput" message="tns:updateUserResponse"/>
+		</operation>
+		<operation name="updatePassword">
+			<input name="updatePasswordInput" message="tns:updatePasswordParams"/>
+			<output name="updatePasswordOutput" message="tns:updatePasswordResponse"/>
+		</operation>
+		<operation name="userDetails">
+			<output name="userDetailsOutput" message="tns:userDetailsResponse"/>
+        </operation>
+		<operation name="userCredit">
+			<output name="userCreditOutput" message="tns:userCreditResponse"/>
+        </operation>
+	</portType>
+	
+	<binding name="kddBinding" type="tns:kddPortType">
+		<!-- start of added by Eurobraille (needed for suds.community package) -->
+	    <soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<!-- end of added by Eurobraille (needed for suds.community package) -->
+	    <operation name="listKnihyTypy">
+			<soap:operation style="rpc"/>
+			<output name="listKnihyTypyOutput"/>
+	    </operation>
+	    <operation name="listKnihyZanry">
+			<soap:operation style="rpc"/>
+			<input name="listKnihyZanryInput"/>
+			<output name="listKnihyZanryOutput"/>
+	    </operation>
+	    <operation name="listKnihyFormy">
+			<soap:operation style="rpc"/>
+			<input name="listKnihyFormyInput"/>
+			<output name="listKnihyFormyOutput"/>
+	    </operation>
+	    <operation name="listAutory">
+			<soap:operation style="rpc"/>
+			<input name="listAutoryInput"/>
+			<output name="listAutoryOutput"/>
+	    </operation>
+	    <operation name="listNakladatelstvi">
+			<soap:operation style="rpc"/>
+			<input name="listNakladatelstviInput"/>
+			<output name="listNakladatelstviOutput"/>
+	    </operation>
+		<operation name="listMediaKnihy">
+			<soap:operation style="rpc"/>
+			<input name="listMediaKnihyInput"/>
+			<output name="listMediaKnihyOutput"/>
+		</operation>
+		<operation name="countMediaKnihy">
+			<soap:operation style="rpc"/>
+			<input name="countMediaKnihyInput"/>
+			<output name="countMediaKnihyOutput"/>
+		</operation>
+		
+		<operation name="listKomentare">
+			<soap:operation style="rpc"/>
+			<input name="listKomentareInput"/>
+			<output name="listKomentareOutput"/>
+		</operation>
+		<operation name="myHodnoceni">
+			<soap:operation style="rpc"/>
+			<input name="myHodnoceniInput"/>
+			<output name="myHodnoceniOutput"/>
+		</operation>
+		<operation name="sendHodnoceni">
+			<soap:operation style="rpc"/>
+			<input name="sendHodnoceniInput"/>
+			<output name="sendHodnoceniOutput"/>
+		</operation>
+		
+	    <operation name="listCasopisy">
+			<soap:operation style="rpc"/>
+			<input name="listCasopisyInput"/>
+			<output name="listCasopisyOutput"/>
+	    </operation>
+		<operation name="listMediaCasopisy">
+			<soap:operation style="rpc"/>
+			<input name="listMediaCasopisyInput"/>
+			<output name="listMediaCasopisyOutput"/>
+		</operation>
+		<operation name="countMediaCasopisy">
+			<soap:operation style="rpc"/>
+			<input name="countMediaCasopisyInput"/>
+			<output name="countMediaCasopisyOutput"/>
+		</operation>
+
+	    <operation name="listAudioTypy">
+			<soap:operation style="rpc"/>
+			<output name="listAudioTypyOutput"/>
+	    </operation>
+	    <operation name="listAudioZanry">
+			<soap:operation style="rpc"/>
+			<input name="listAudioZanryInput"/>
+			<output name="listAudioZanryOutput"/>
+	    </operation>
+		<operation name="listAudioSerie">
+			<soap:operation style="rpc"/>
+			<input name="listAudioSerieInput"/>
+			<output name="listAudioSerieOutput"/>
+		</operation>
+		<operation name="listRezie">
+			<soap:operation style="rpc"/>
+			<input name="listRezieInput"/>
+			<output name="listRezieOutput"/>
+		</operation>
+		<operation name="listMediaAudio">
+			<soap:operation style="rpc"/>
+			<input name="listMediaAudioInput"/>
+			<output name="listMediaAudioOutput"/>
+		</operation>
+		<operation name="countMediaAudio">
+			<soap:operation style="rpc"/>
+			<input name="countMediaAudioInput"/>
+			<output name="countMediaAudioOutput"/>
+		</operation>
+
+		<operation name="listCasopisyZora">
+			<soap:operation style="rpc"/>
+			<input name="listCasopisyZoraInput"/>
+			<output name="listCasopisyZoraOutput"/>
+		</operation>
+		<operation name="listRokyZora">
+			<soap:operation style="rpc"/>
+			<input name="listRokyZoraInput"/>
+			<output name="listRokyZoraOutput"/>
+		</operation>
+		<operation name="listMediaZora">
+			<soap:operation style="rpc"/>
+			<input name="listMediaZoraInput"/>
+			<output name="listMediaZoraOutput"/>
+		</operation>
+		<operation name="countMediaZora">
+			<soap:operation style="rpc"/>
+			<input name="countMediaZoraInput"/>
+			<output name="countMediaZoraOutput"/>
+		</operation>
+		<operation name="zoraClanekText">
+			<soap:operation style="rpc"/>
+			<input name="zoraClanekTextInput"/>
+			<output name="zoraClanekTextOutput"/>
+		</operation>
+		<operation name="zoraDownload">
+			<soap:operation style="rpc"/>
+			<input name="zoraDownloadInput"/>
+			<output name="zoraDownloadOutput"/>
+		</operation>
+
+		<operation name="mediaDescription">
+			<soap:operation style="rpc"/>
+			<input name="mediaDescriptionInput"/>
+			<output name="mediaDescriptionOutput"/>
+		</operation>
+	    <operation name="mediaDownload">
+			<soap:operation style="rpc"/>
+			<input name="mediaDownloadInput"/>
+			<output name="mediaDownloadOutput"/>
+	    </operation>
+		
+		<operation name="registerUser">
+			<soap:operation style="rpc"/>
+			<input name="registerUserInput"/>
+			<output name="registerUserOutput"/>
+		</operation>
+		<operation name="updateUser">
+			<soap:operation style="rpc"/>
+			<input name="updateUserInput"/>
+			<output name="updateUserOutput"/>
+		</operation>
+		<operation name="updatePassword">
+			<soap:operation style="rpc"/>
+			<input name="updatePasswordInput"/>
+			<output name="updatePasswordOutput"/>
+		</operation>
+		<operation name="userDetails">
+			<soap:operation style="rpc"/>
+			<output name="userDetailsOutput"/>
+	    </operation>
+		<operation name="userCredit">
+			<soap:operation style="rpc"/>
+			<output name="userCreditOutput"/>
+	    </operation>
+	</binding>
+	
+	<service name="kddService">
+		<port name="kddPort" binding="tns:kddBinding">
+			<soap:address location="http://api.kdd.cz/"/>
+		</port>
+	</service>
+</definitions>

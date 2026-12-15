@@ -116,7 +116,7 @@ class EoleApi(metaclass=SingletonMeta):
                     pass
             else:
                 # print(f"{response.content=}")
-                return False, "server response = {} - {]".format(
+                return False, "server response = {} - {}".format(
                     response.status_code, response.content.decode("utf-8")
                 )
 
@@ -144,6 +144,7 @@ class EoleApi(metaclass=SingletonMeta):
     # https://eole.avh.asso.fr/sites/all/modules/custom/avh_api_opds/swagger/dist/index.html#/Recherche/get_api_v1_search
     def search(
         self,
+        braillenum=None,
         search=None,
         genre=None,
         author=None,
@@ -170,6 +171,9 @@ class EoleApi(metaclass=SingletonMeta):
         # Suite aux essais sur l'API EOLE, le champ search masque les champs author et title. Ce qui est normal car
         # le champ search correspond à une recherche sur les champs titre et auteur d'un livre.
         params = {}
+        if braillenum:  # not None and not empty
+            params.update({"braillenum": braillenum})
+            support = None
         if search:  # not None and not empty
             params.update({"search": search})
         else:
@@ -332,53 +336,3 @@ class EoleApi(metaclass=SingletonMeta):
         except Exception as e:
             # print(f"{e=}")
             return False
-
-
-if __name__ == "__main__":
-    if EoleApi().is_connected_to_internet():
-        print("Vous êtes connecté à Internet.")
-    else:
-        print("Vous n'êtes pas connecté à Internet.")
-
-    the_user_name = "eurobraille_user1"
-    the_password = "fake_password"
-
-    # Init via access_token
-    EoleApi().set_access_token("fake_access_token")
-
-    # or init via login / password (to retrieve automatically the access_token)
-    # EoleApi().init_access_token_from_user_password(the_user_name, the_password)
-
-    # the_response = eole_api.get("https://eole.avh.asso.fr/api/v1/my_history")
-    # the_response = EoleApi().my_history()
-    # if the_response:
-    #     response_json = the_response.json()
-    #     print(f"{the_response.status_code=}")
-    #     print(f"{response_json=}")
-
-    # result = EoleApi().search(search="asimov", max_items=5)
-    result = EoleApi().search(search="kundera", max_items=5)
-
-    if "publications" in result:
-        number_of_items = len(result["publications"])
-        print(f"{number_of_items=}")
-        # Download the first publication found...
-        wanted_publication = result["publications"][0]
-        print(f"{wanted_publication=}")
-        for link in wanted_publication["links"]:
-            print(f"{link=}")
-            if "type" in link and link["type"] == "application/zip":
-                # the_response = eole_api.get(link['href'])
-                # print(f"{the_response.status_code=}")
-                # if the_response.status_code == 200:
-                #     open('mon_troisième_livre.zip', 'wb').write(the_response.content)
-                # else:
-                #     print(f"{the_response.content=}")
-                success, message = EoleApi().download(
-                    link["href"], wanted_publication["metadata"]["archive"]
-                )
-                print(f"{success=} {message=}")
-
-    # the_response = eole_api.get("https://eole.avh.asso.fr/api/v1/my_history")
-    the_response = EoleApi().my_history()
-    print(f"{the_response=}")

@@ -845,6 +845,7 @@ class Mp3App(BnoteApp):
             self.__playlist_index = destination
             self.__playlist.insert(self.__playlist_index, item)
             return True
+        return False
 
     def _exec_item_to_beginning(self):
         return self.__move_item(self.__playlist_index, 0)
@@ -853,10 +854,14 @@ class Mp3App(BnoteApp):
         return self.__move_item(self.__playlist_index, len(self.__playlist) - 1)
 
     def _exec_item_up(self):
-        return self.__move_item(self.__playlist_index, self.__playlist - 1)
+        if self.__playlist_index > 0:
+            return self.__move_item(self.__playlist_index, self.__playlist_index - 1)
+        return False
 
     def _exec_item_down(self):
-        return self.__move_item(self.__playlist_index, self.__playlist + 1)
+        if self.__playlist_index < len(self.__playlist) - 1:
+            return self.__move_item(self.__playlist_index, self.__playlist_index + 1)
+        return False
 
     def _exec_delete_item(self):
         # Stop player because list changed.
@@ -873,6 +878,7 @@ class Mp3App(BnoteApp):
             # The current item has changed of presentation.
             self.__build_braille_line()
             return True
+        return False
 
     @staticmethod
     def __get_properties(filename: str):

@@ -308,11 +308,16 @@ class BnoteThread(threading.Thread):
                         month, day, hour, minute, year, second
                     )
                 )
-                os.popen(
-                    "sudo -S date '{:02d}{:02d}{:02d}{:02d}{:04d}.{:02d}'".format(
-                        month, day, hour, minute, year, second
+
+                # Date must be between 1970/01/01 and 2038/01/19, otherwise the RPI file system will be corrupted and
+                # it will be impossible to boot from the sdcard.
+                # cf https://www.blaess.fr/christophe/2038/
+                if year in range(1970, 2038):
+                    os.popen(
+                        "sudo -S date '{:02d}{:02d}{:02d}{:02d}{:04d}.{:02d}'".format(
+                            month, day, hour, minute, year, second
+                        )
                     )
-                )
                 if self._internal:
                     # Si on ne met pas le sleep le timer se bloque quand la nouvelle heure < ancienne heure.
                     time.sleep(1)

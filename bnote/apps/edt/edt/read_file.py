@@ -22,6 +22,7 @@ from .read_docx_file import ReadDocxFile
 from .read_odt_file import ReadOdtFile
 from .read_pdf_file import ReadPdfFile
 from .read_brf_file import ReadBrfFile
+from .read_brl_file import ReadBrlFile
 from .read_epub_file import ReadEpubFile
 from .read_xlsx_file import ReadXlsxFile
 
@@ -139,6 +140,12 @@ class ReadFile(threading.Thread):
                 read_brf_file.read_file(
                     self.lou, self.language, self.write_lines, "cp1252"
                 )
+            elif file_extension == ".brl":
+                self.full_file_name_to_write = self.create_save_file_name(
+                    self._full_file_name
+                )
+                read_brl_file = ReadBrlFile(self._full_file_name)
+                read_brl_file.read_file(self.lou, "FR", self.write_lines, "cp1252")
             elif file_extension == ".epub":
                 self.full_file_name_to_write = self.create_save_file_name(
                     self._full_file_name

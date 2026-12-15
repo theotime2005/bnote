@@ -63,19 +63,24 @@ class WifiNmcliCommand:
 
     @staticmethod
     def network_add(ssid, password):
-        command_line = f"dev wifi con '{ssid}' password '{password}'"
+        ssid_escaped = shlex.quote(ssid)  # Properly escape SSID
+        password_escaped = shlex.quote(password)  # Properly escape password
+        command_line = f"dev wifi con {ssid_escaped} password {password_escaped}"
         err_code, out = WifiNmcliCommand.__execute_command(command_line)
         return err_code == 0
 
     @staticmethod
     def network_remove(ssid):
-        command_line = f"con delete '{ssid}'"
+        ssid_escaped = shlex.quote(ssid)  # Properly escape SSID
+        command_line = f"con delete {ssid_escaped}"
+
         err_code, out = WifiNmcliCommand.__execute_command(command_line)
         return err_code == 0
 
     @staticmethod
     def network_up(ssid):
-        command_line = f"con up '{ssid}'"
+        ssid_escaped = shlex.quote(ssid)  # Properly escape SSID
+        command_line = f"con up {ssid_escaped}"
         err_code, out = WifiNmcliCommand.__execute_command(command_line)
         return err_code == 0
 

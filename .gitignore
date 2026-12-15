@@ -1,3 +1,31 @@
 **/__pycache__/
 .idea/
 .DS_Store/
+
+# Local development and generated packages
+.venv/
+venv/
+.vscode/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+/PKG-INFO
+/*.whl
+/*.whl.zip
+/*.tar.gz
+
+# Private sources and configuration
+/bnote_math/
+/bnote_music/
+/raspberrypi/
+/sdcard/
+/doc/
+**/opy_config.txt
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json
+Thumbs.db

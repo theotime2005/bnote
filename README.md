@@ -10,7 +10,7 @@
 A bnote version contains 3 numbers with '.' as separators.
 A suffix is an, bn, rn for alpha, beta, or release version n (n is a number)
 To avoid conflict with official version, the third number of non eurobraille version must start to 100.
-by example, A custom version made from version bnote-3.1.2 becomes a bnote-3.1.100 with alpha version named bnote-3.1.100a1
+by example, A custom version made from version bnote-3.1.3 becomes a bnote-3.1.100 with alpha version named bnote-3.1.100a1
 
 The version is defined in pyproject.toml
 
@@ -18,7 +18,7 @@ The version is defined in pyproject.toml
 
 - How start bnote from remote ide (pycharm, vscode...)
   
-The root directory contains a __main__.py file and a __maindebug_.py file. The first one is the one that is launched by the service, and the second one is the one that should be launched in PyCharm. It allows stopping the bnote.service service when starting the application in PyCharm.
+The root directory contains a __main__.py file and a __main_debug__.py file. The first one is the one that is launched by the service, and the second one is the one that should be launched in PyCharm. It allows stopping the bnote.service service when starting the application in PyCharm.
 
 - Which language should be used for writing?
   
@@ -36,7 +36,7 @@ $sudo apt install black
 ## Exécution manuelle
 Dans le terminal sur la racine du projet :
 
-user@ubuntu:~/PycharmProjects/bnote2/raspberrypi/bnote$ black .
+user@ubuntu:~/PycharmProjects/bnote$ black .
 
 ## Configuration de l'exécution de black avant chaque enregistrement de fichier 
 * Installer le plugin "file watcher" s'il n'est pas déjà installé (depuis "File>Settings>Plugins").

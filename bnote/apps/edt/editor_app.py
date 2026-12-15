@@ -40,7 +40,18 @@ class EditorApp(EditorBaseApp):
 
     @staticmethod
     def known_extension():
-        return ".txt", ".mbe", ".docx", ".odt", ".pdf", ".rtf", ".brf", ".epub", ".xlsx"
+        return (
+            ".txt",
+            ".mbe",
+            ".docx",
+            ".odt",
+            ".pdf",
+            ".rtf",
+            ".brf",
+            ".brl",
+            ".epub",
+            ".xlsx",
+        )
 
     def _create_menu(self):
         # Instantiate menu (A menu bar with 1 sub menu of 2 menu items and one menu item).
