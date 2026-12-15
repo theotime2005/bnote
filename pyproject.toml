@@ -39,3 +39,7 @@ dependencies= [
 
 [tool.setuptools.package-dir]
 bnote = "bnote"
+
+[tool.setuptools.exclude-package-data]
+# The .po sources stay in the sdist; the wheel only needs the .mo compiled by setup.py.
+"*" = ["*.po", "*.pot"]

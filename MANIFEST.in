@@ -1,5 +1,6 @@
 recursive-include bnote/bnote-documents *
-include bnote/translation/*.mo
+include bnote/translation/*.po
+include bnote/translation/po_tools.py
 include bnote/apps/braille_learning/*.ww
 include bnote/apps/braille_learning/*.ope
 include bnote/apps/braille_learning/*.wav

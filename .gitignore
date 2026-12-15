@@ -29,3 +29,8 @@ dist/
 credentials.json
 secrets.json
 Thumbs.db
+
+# Translations: .mo files are compiled at build time (setup.py), see bnote/translation/README.md
+*.mo
+*.po~
+*.pot~

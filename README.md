@@ -28,6 +28,13 @@ Throughout the project, the language used is English, so comments, labels, and v
 
 Yes, but label in the sources (_"...") that are already translated should not be changed to avoid ruining all the translations already done. For example, changing an uppercase letter to a lowercase letter in a message breaks the translation of that message.
 
+- How are translations managed?
+
+Run `./bnote/translation/update.sh` after changing texts in the code, then translate the .po files (with Poedit or a text editor).
+The .mo files are not tracked by git: they are compiled at build time by setup.py, and `./bnote/translation/update.sh mo` compiles them to run bnote from the sources.
+The .po files use a stable format (sorted entries, no line numbers) and an optional git merge driver is provided to limit conflicts.
+See [bnote/translation/README.md](bnote/translation/README.md) (in French).
+
 # Configuration pycharm pour auto-formatage des fichiers
 
 ## Installer black

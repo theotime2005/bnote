@@ -15,3 +15,8 @@
 *.odt binary
 *.docx binary
 *.xlsx binary
+
+# Translations: entry-by-entry merge when the "po" merge driver is configured
+# (see bnote/translation/README.md). Without it, git uses its usual text merge.
+*.po text eol=lf merge=po
+*.pot text eol=lf merge=po
