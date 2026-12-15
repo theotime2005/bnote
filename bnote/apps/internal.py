@@ -310,6 +310,8 @@ class Internal:
         )
         # Filter some apps exclude for next/previous apps function
         self.apps = ("usb_1", "usb_2", *self.apps_bluetooth)
+        # Names of the screen readers connected on the usb ports ("" if none).
+        self.__usb_names = ("", "")
         self.lou = lou
         self._put_in_function_queue = put_in_function_queue
         self._put_in_stm32_tx_queue = put_in_stm32_tx_queue
@@ -505,6 +507,8 @@ class Internal:
         # Translate transport and shutdown
         self._menu.rename_item(_("transport"), braille_type, self._exec_ask_transport)
         self._menu.rename_item(_("shutdown"), braille_type, self._exec_ask_shutdown)
+        # Translate usb apps (default name, or name of the connected screen reader).
+        self.usb_app_name_changed(self.__usb_names)
         # Translate each app.
         for descriptor in self.apps_descriptor.values():
             app = descriptor.instance
@@ -516,6 +520,7 @@ class Internal:
         Customized usb apps with the name of screen reader connected.
         """
         usb_a_name, usb_b_name = data
+        self.__usb_names = (usb_a_name, usb_b_name)
         log.info(f"usb name changed {usb_a_name=} {usb_b_name=}")
         braille_type = Settings().data["system"]["braille_type"]
         if usb_a_name == "":
