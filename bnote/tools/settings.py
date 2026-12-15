@@ -5,6 +5,7 @@
  Licence : Ce fichier est libre de droit. Vous pouvez le modifier et le redistribuer à votre guise.
 """
 
+import copy
 import json
 import logging
 import os
@@ -12,6 +13,8 @@ import re
 from pathlib import Path
 from bnote.apps.fman.file_manager import BNOTE_FOLDER
 from bnote.tools.singleton_meta import SingletonMeta
+
+log = logging.getLogger(__name__)
 
 # The settings file is located in the home() folder, thus it is not deleted by software update.
 SETTINGS_FILE = BNOTE_FOLDER / Path("settings.txt")
@@ -318,7 +321,10 @@ class Settings(metaclass=SingletonMeta):
         # print(f"{self.data=}")
         # print(f"{len(self.data)=}")
 
-        # Save the data to reflect the possible change from setdefault()
+        # Replace the invalid values with the default values.
+        self.validate_data()
+
+        # Save the data to reflect the possible change from setdefault() and validate_data()
         self.save()
 
     # delete the settings file and reload default value.
@@ -347,8 +353,39 @@ class Settings(metaclass=SingletonMeta):
 
         # Update self.data with imported data
         self.data.update(imported_data)
+        self.validate_data()
 
         # Save the updated data
         self.save()
         self.load()
         return True
+
+    # The valid values of these settings depend on the device (installed languages
+    # and voices): VALID_VALUES only contains an example, so they are not validated.
+    NOT_VALIDATED = {("speech", "language"), ("speech", "voice")}
+
+    def validate_data(self):
+        """
+        Replace the values that are not valid (see VALID_VALUES) by their default value.
+        """
+        for section, keys in copy.deepcopy(self.data).items():
+            if section not in self.VALID_VALUES or not isinstance(keys, dict):
+                continue
+            for key, value in keys.items():
+                if (section, key) in self.NOT_VALIDATED:
+                    continue
+                valid_values = self.VALID_VALUES[section].get(key)
+                if isinstance(valid_values, re.Pattern):
+                    is_valid = isinstance(value, str) and valid_values.match(value)
+                elif valid_values:
+                    is_valid = value in valid_values
+                else:
+                    # No constraint ("" or []) for this value.
+                    is_valid = True
+                if not is_valid and key in self.DEFAULT_VALUES.get(section, {}):
+                    log.warning(
+                        f"Invalid value for {section}/{key}: {value!r}. Reset to default."
+                    )
+                    self.data[section][key] = copy.deepcopy(
+                        self.DEFAULT_VALUES[section][key]
+                    )
