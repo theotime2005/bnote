@@ -334,6 +334,11 @@ def merge_entries(base, ours, theirs):
 
 def write_po(path, entries):
     path = Path(path)
+    for entry in entries:
+        # Le fichier est toujours écrit en UTF-8 : l'en-tête doit le dire
+        # (les .pot produits par xgettext contiennent "charset=CHARSET").
+        if entry.msgid == "" and entry.msgctxt is None and not entry.obsolete:
+            entry.msgstr[0] = entry.msgstr.get(0, "").replace("charset=CHARSET", "charset=UTF-8")
     path.write_text("\n\n".join(format_entry(entry) for entry in entries) + "\n", encoding="utf-8")
 
 
