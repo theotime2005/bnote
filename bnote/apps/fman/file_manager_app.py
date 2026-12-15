@@ -78,6 +78,8 @@ class FileManagerApp(BnoteApp):
         self.__is_cut = False
         # The thread for copy/move files
         self.__copy_move_thread = None
+        # The update file being installed from the explorer
+        self.__installed_update_file = None
         # The thread for delete files
         self.__delete_thread = None
         # The thread for restore from trash
@@ -3143,6 +3145,7 @@ class FileManagerApp(BnoteApp):
             )
             # Refresh the braille display
             self.__build_braille_line()
+            self.__installed_update_file = file
             YAUpdater(
                 f"file://{file}",
                 "/home/pi/all_bnotes/",
@@ -3167,6 +3170,19 @@ class FileManagerApp(BnoteApp):
             action=self._exec_cancel_dialog,
         )
 
+    def __delete_installed_update_file(self):
+        """
+        Delete the update file installed from the explorer, if the user asks for it.
+        """
+        file = self.__installed_update_file
+        if not file or not Settings().data["update"]["delete_after_installed"]:
+            return
+        try:
+            os.remove(file)
+            log.info(f"update file deleted after installation: {file}")
+        except OSError as error:
+            log.error(f"unable to delete the update file {file}: {error}")
+
     def yaupdater_ended(self, result):
         if not result:
             # Open an info dialog box to inform user.
@@ -3174,6 +3190,7 @@ class FileManagerApp(BnoteApp):
         else:
             # Change message and restart service to restart the new bnoteapp.
             self.refresh_install_message(_("install done, restart new version..."))
+            self.__delete_installed_update_file()
             self._put_in_function_queue(
                 FunctionId.ASK_TERMINATE_BNOTE_AND_RESTART_SERVICE
             )

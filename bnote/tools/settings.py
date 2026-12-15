@@ -128,7 +128,7 @@ class Settings(metaclass=SingletonMeta):
                 "keep_spaces": False,
                 "write_all": True,
             },
-            "update": {"auto_check": False},
+            "update": {"auto_check": False, "delete_after_installed": False},
             "eole": {"user_name": "", "token": ""},
             "kdd": {"user_name": "", "password": ""},
             "translator": {"base_language": "French", "translate_language": "English"},
@@ -255,7 +255,10 @@ class Settings(metaclass=SingletonMeta):
                 "keep_spaces": (True, False),
                 "write_all": (True, False),
             },
-            "update": {"auto_check": (True, False)},
+            "update": {
+                "auto_check": (True, False),
+                "delete_after_installed": (True, False),
+            },
             "eole": {"user_name": "", "token": ""},
             "kdd": {"user_name": "", "password": ""},
             "stm32": {

@@ -559,6 +559,10 @@ class SettingsApp(BnoteApp):
                 "action_param": {"section": "stm32", "key": "standby_shutdown"},
             },
             # ('update', 'auto_check'): {'action': self.__dialog_set_settings, 'action_param': {'section': 'update', 'key': 'auto_check'}},
+            ("update", "delete_after_installed"): {
+                "action": self.__dialog_set_settings,
+                "action_param": {"section": "update", "key": "delete_after_installed"},
+            },
             ("version", "application"): {
                 "action": self.__dialog_application_version,
                 "action_param": {"section": "version", "key": "application"},
@@ -1164,6 +1168,12 @@ class SettingsApp(BnoteApp):
                         # FIXME auto_check affiche un message à chaque fois que l'on rentre dans les préférences pour dire "système à jour", il est trop bavard.
                         # FIXME Il faudrait que ce soit fait dans internal pour que quelqu'un qui ne rentre pas dans les préférences soit prévenu.
                         # ui.UiMenuItem(name=_("&auto check"), **self.__action_and_action_param[('update', 'auto_check')]),
+                        ui.UiMenuItem(
+                            name=_("&delete the file after installation"),
+                            **self.__action_and_action_param[
+                                ("update", "delete_after_installed")
+                            ],
+                        ),
                     ],
                 ),
                 ui.UiMenuItem(name=_("about"), action=self._exec_about_bnote),
@@ -2175,6 +2185,14 @@ class SettingsApp(BnoteApp):
         # Update
         self.__append_line_in_document(param_label=_("update"), is_tab_stop=True)
         # self.__append_line_in_document(param_label=_("automatically check for updates"), param_value=self.__get_settings_value('update', 'auto_check'), dialog_box_name=_("update"), dialog_box_param_name=_("&auto checking"), section='update', key='auto_check')
+        self.__append_line_in_document(
+            param_label=_("delete the update file from the explorer after installation"),
+            param_value=self.__get_settings_value("update", "delete_after_installed"),
+            dialog_box_name=_("update"),
+            dialog_box_param_name=_("&delete the file after installation"),
+            section="update",
+            key="delete_after_installed",
+        )
         version_to_install = self.update.version_to_install
         if (
             version_to_install
