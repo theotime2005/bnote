@@ -23,6 +23,7 @@ from bnote.apps.internal import Internal
 from bnote.stm32.braille_device_characteristics import braille_device_characteristics
 import bnote.tools.crash_report as crash_report
 from bnote.bt.bt_thread import bluetooth_thread_pool
+from bnote.bt.ble_battery_reporter import BleBatteryReporter
 import bnote.stm32.stm32_protocol as stm32_protocol
 from bnote.stm32.stm32_thread import Stm32Thread
 from bnote.apps.bnote_app import BnoteApp, FunctionId
@@ -64,6 +65,8 @@ class BnoteThread(threading.Thread):
         self._internal_init = False
         # function queue from application to internal.py module
         self._function_queue = queue.Queue()
+        # Battery level published in Bluetooth Low Energy.
+        self._ble_battery_reporter = None
 
     def terminate(self):
         self._running = False
@@ -143,6 +146,13 @@ class BnoteThread(threading.Thread):
                     log.info("init bt")
                     # bluetooth_thread_pool = BluetoothThreadPool()
                     self._bluetooth_init = True
+                    self._ble_battery_reporter = BleBatteryReporter(
+                        self._stm32_thread.put_in_tx_frame_queue
+                    )
+
+                # Publish the battery level in Bluetooth Low Energy.
+                if self._ble_battery_reporter:
+                    self._ble_battery_reporter.update()
 
                 # Execute function ask by application to internal.py module
                 if self._internal:
@@ -186,6 +196,9 @@ class BnoteThread(threading.Thread):
     def cleanup_all(self):
         # Terminate internal stuff
         self._internal.terminate_bnote()
+        # Stop the BLE battery service
+        if self._ble_battery_reporter:
+            self._ble_battery_reporter.stop()
         # Terminate bluetooth
         if bluetooth_thread_pool:
             bluetooth_thread_pool.terminate_all()
