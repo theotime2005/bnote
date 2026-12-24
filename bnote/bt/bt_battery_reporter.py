@@ -3,14 +3,14 @@
  Author : Eurobraille
  Licence : Ce fichier est libre de droit. Vous pouvez le modifier et le redistribuer à votre guise.
 
-Keeps the BLE Battery Service (see ble_battery.py) up to date with the battery
+Keeps the BLE Battery Service (see bt_battery.py) up to date with the battery
 level measured by the STM32.
 """
 
 import time
 from typing import Callable
 
-from bnote.bt.ble_battery import BleBatteryService
+from bnote.bt.bt_battery import BleBatteryService
 from bnote.debug.colored_log import ColoredLogger, BT_THREAD_LOG
 from bnote.stm32 import stm32_keys
 from bnote.stm32.braille_device_characteristics import (
