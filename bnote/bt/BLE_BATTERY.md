@@ -39,10 +39,10 @@ Le message « Service Batterie BLE actif » confirme que BlueZ a accepté le ser
 
 Erreurs possibles :
 
-- `AccessDenied` : l'utilisateur qui lance bnote doit avoir le droit de parler à BlueZ
-  (`sudo usermod -aG bluetooth pi`, puis redémarrer) ;
-- `NotSupported` / `Failed` sur l'annonce : vérifier que le contrôleur gère le BLE
-  (`btmgmt info` doit montrer `le` dans « current settings ») et que `ControllerMode` n'est pas `bredr`
+- `AccessDenied` : l'utilisateur qui lance bnote doit avoir le droit de parler à BlueZ (`sudo usermod -aG bluetooth pi`,
+  puis redémarrer) ;
+- `NotSupported` / `Failed` sur l'annonce : vérifier que le contrôleur gère le BLE (`btmgmt info` doit montrer `le`
+  dans « current settings ») et que `ControllerMode` n'est pas `bredr`
   dans `/etc/bluetooth/main.conf`.
 
 ### 2. Vérifier le service avec une application de diagnostic
