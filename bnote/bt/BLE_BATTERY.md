@@ -14,7 +14,7 @@ Le bnote publie donc, à côté de la liaison braille, le **service Batterie sta
 - `bt_battery.py` — `BleBatteryService` : application GATT et annonce BLE connectable,
   dans leur propre fil d'exécution (boucle asyncio). Le niveau est notifié aux appareils abonnés
   à chaque changement. Ses méthodes peuvent être appelées depuis n'importe quel fil.
-- `bnote/bt/ble_battery_reporter.py` — `BleBatteryReporter` : demande l'état de la batterie à la STM32
+- `bt_battery_reporter.py` — `BleBatteryReporter` : demande l'état de la batterie à la STM32
   toutes les 60 secondes (elle ne l'envoie que sur demande) et transmet le niveau au service.
   Le service n'est démarré qu'après la première réponse de la STM32, pour ne jamais annoncer
   un niveau faux.
