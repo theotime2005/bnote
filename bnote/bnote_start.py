@@ -23,7 +23,7 @@ from bnote.apps.internal import Internal
 from bnote.stm32.braille_device_characteristics import braille_device_characteristics
 import bnote.tools.crash_report as crash_report
 from bnote.bt.bt_thread import bluetooth_thread_pool
-from bnote.bt.ble_battery_reporter import BleBatteryReporter
+from bnote.bt.bt_battery_reporter import BleBatteryReporter
 import bnote.stm32.stm32_protocol as stm32_protocol
 from bnote.stm32.stm32_thread import Stm32Thread
 from bnote.apps.bnote_app import BnoteApp, FunctionId
